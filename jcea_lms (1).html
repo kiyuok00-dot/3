@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>保育実践研修｜一般社団法人 日本保育キャリア教育協会（JCEA）オンライン研修ポータル</title>
+  <!-- Google Fonts: Noto Sans JP, Noto Serif JP & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- html2canvas & jsPDF for Certificate Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <script>
+    /**
+     * 参照画像（1.webp / image_ccfe3e.png） inspired カラーシステム
+     * - 深みのあるネイビーインク（#112D44 / #18364E）をタイポグラフィ・リボン・ボタンの軸に採用
+     * - ソフトアクア／ギフトボックスブルー（#8FD3DE / #6EC3D1）を優しいアクセントに採用
+     * - フレッシュなボタニカル／シトラスグリーン（#2EA856 / #58B947）を成長・実践・完了のアクセントに採用
+     */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            jcea: {
+              navy: '#112D44',
+              navyLight: '#1D4261',
+              aqua: '#7CCBD8',
+              aquaDeep: '#4FA8B8',
+              aquaSoft: '#EDF8FA',
+              green: '#2EA856',
+              greenDark: '#218441',
+              citrus: '#58B947',
+              greenSoft: '#EBF7EE',
+              surface: '#FBFDFD',
+              mist: '#F3F9FA',
+              coral: '#D95D5D',
+              sand: '#F6F9F8',
+              sandDark: '#3F6E58',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '"Yu Gothic"', 'sans-serif'],
+            serif: ['"Noto Serif JP"', 'serif'],
+            en: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 6px 24px -4px rgba(17, 45, 68, 0.06)',
+            'card-hover': '0 14px 32px -6px rgba(46, 168, 86, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 全体のベース設定：柔らかなオフホワイト背景と高コントラストなネイビー文字色 */
+    body {
+      font-family: 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      color: #112D44;
+      background-color: #FBFDFD;
+      overflow-x: hidden;
+    }
+
+    /* 1.webpのリボン＆ギフトボックスモチーフを取り入れたハイライトリボンバッジ */
+    .care-ribbon-badge {
+      background: linear-gradient(135deg, #8FD3DE 0%, #BCE7EE 55%, #DDF3E4 100%);
+      border: 2.5px solid #112D44;
+      border-radius: 16px;
+      box-shadow: 0 5px 0 #112D44;
+      transform: rotate(-1.2deg);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+    .care-ribbon-badge:hover {
+      transform: rotate(0deg) scale(1.015);
+      box-shadow: 0 7px 0 #112D44;
+    }
+
+    /* 右端固定フローティングガイドタブ */
+    .side-floating-tab {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      letter-spacing: 0.12em;
+    }
+
+    /* 印刷専用スタイル（修了証のみA4横向き出力） */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #certificate-print-area,
+      #certificate-print-area * {
+        visibility: visible !important;
+      }
+      #certificate-print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 14mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        background: #FFFFFF !important;
+      }
+    }
+
+    /* 修了証の格式ある枠線（ネイビー×アクア・ゴールドの気品ある装飾） */
+    .cert-frame {
+      background-color: #FFFFFF;
+      background-image: radial-gradient(#cbe7ec 0.65px, transparent 0.65px);
+      background-size: 16px 16px;
+      border: 8px double #112D44;
+      position: relative;
+    }
+    .cert-frame::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1.5px solid #4FA8B8;
+      pointer-events: none;
+    }
+
+    /* 協会印（角印・朱印風） */
+    .hanko-seal {
+      width: 82px;
+      height: 82px;
+      border: 3px solid #C9372C;
+      color: #C9372C;
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 900;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      place-items: center;
+      padding: 4px;
+      line-height: 1.05;
+      font-size: 12px;
+      transform: rotate(-2.5deg);
+      background: rgba(201, 55, 44, 0.04);
+      user-select: none;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EDF5F7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #B5D5DC;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7CCBD8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-jcea-aqua selection:text-jcea-navy">
+
+  <!-- =====================================================================
+       通知トースト（alert()代替）
+  ====================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =====================================================================
+       右端固定フローティングガイドタブ
+  ====================================================================== -->
+  <div class="hidden xl:flex fixed right-0 top-1/3 z-30 flex-col gap-2">
+    <button onclick="openSyllabusModal()" class="bg-white/95 backdrop-blur border border-r-0 border-jcea-aqua/50 shadow-md rounded-l-xl py-3.5 px-2.5 flex flex-col items-center gap-2 hover:bg-jcea-aquaSoft transition group cursor-pointer">
+      <span class="w-6 h-6 rounded-md bg-jcea-aquaSoft text-jcea-aquaDeep flex items-center justify-center text-xs">
+        <i class="fa-regular fa-newspaper"></i>
+      </span>
+      <span class="side-floating-tab text-[11px] font-bold text-jcea-navy group-hover:text-jcea-green">保育実践要綱</span>
+      <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+    </button>
+    <button onclick="switchView('mypage')" class="bg-white/95 backdrop-blur border border-r-0 border-jcea-green/40 shadow-md rounded-l-xl py-3.5 px-2.5 flex flex-col items-center gap-2 hover:bg-jcea-greenSoft transition group cursor-pointer">
+      <span class="w-6 h-6 rounded-md bg-jcea-greenSoft text-jcea-green flex items-center justify-center text-xs">
+        <i class="fa-solid fa-book-open"></i>
+      </span>
+      <span class="side-floating-tab text-[11px] font-bold text-jcea-navy group-hover:text-jcea-green">テキスト・動画</span>
+      <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+    </button>
+  </div>
+
+  <!-- =====================================================================
+       共通ヘッダーナビゲーション（ギフトリボン×若葉エンブレム＆新団体名 JCEA）
+  ====================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-jcea-aqua/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- 左：オリジナルSVGエンブレムロゴ + 団体名 -->
+      <div class="flex items-center gap-6">
+        <a href="#top" onclick="switchView('lp')" class="flex items-center gap-3 group">
+          <!-- オリジナルSVGロゴ：1.webpのギフトリボン＆ケアモチーフと若葉・本の融合 -->
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#EDF8FA] border border-[#8FD3DE] p-1.5 shadow-2xs flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <!-- 上部：柔らかなケアリボン -->
+              <path d="M20 11.5C17.8 8.2 13.5 7.5 12.2 10.2C11 12.6 15.5 13.5 20 11.5Z" stroke="#4FA8B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M20 11.5C22.2 8.2 26.5 7.5 27.8 10.2C29 12.6 24.5 13.5 20 11.5Z" stroke="#4FA8B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- 中央：アクアブルーのギフトボックス＆シトラスグリーン若葉 -->
+              <rect x="8.5" y="13.5" width="23" height="17" rx="3.5" fill="#8FD3DE" stroke="#112D44" stroke-width="1.6"/>
+              <path d="M20 13.5V30.5" stroke="#FFFFFF" stroke-width="2.4"/>
+              <path d="M8.5 21H31.5" stroke="#FFFFFF" stroke-width="2.2"/>
+              <circle cx="28.5" cy="28.5" r="5.5" fill="#2EA856" stroke="#FFFFFF" stroke-width="1.5"/>
+              <path d="M26.5 29.2C27.5 27.2 29.5 26.5 30.8 26.5C30.5 28.5 29 29.8 26.5 29.2Z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-1.5">
+              <span class="font-en font-extrabold text-lg sm:text-xl tracking-tight text-jcea-navy leading-none">JCEA</span>
+              <span class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-jcea-greenSoft text-jcea-green">保育実践研修特化ポータル</span>
+            </div>
+            <span class="text-[10px] sm:text-[11px] font-bold text-slate-600 mt-0.5">一般社団法人 日本保育キャリア教育協会</span>
+          </div>
+        </a>
+
+        <!-- デスクトップナビゲーション -->
+        <nav id="lp-nav" class="hidden xl:flex items-center gap-5 text-[13px] font-bold text-jcea-navy">
+          <a href="#about-practice" onclick="switchView('lp')" class="hover:text-jcea-green transition py-1">保育実践研修とは</a>
+          <a href="#courses" onclick="switchView('lp')" class="hover:text-jcea-green transition py-1">コース・料金</a>
+          <a href="#curriculum" onclick="switchView('lp')" class="hover:text-jcea-green transition py-1">カリキュラム</a>
+          <a href="#flow" onclick="switchView('lp')" class="hover:text-jcea-green transition py-1">受講の流れ</a>
+          <a href="#faq" onclick="switchView('lp')" class="hover:text-jcea-green transition py-1">FAQ</a>
+          <a href="#corporate" onclick="switchView('lp')" class="hover:text-jcea-green transition py-1">法人・園の方へ</a>
+        </nav>
+      </div>
+
+      <!-- 右：ログイン状態トグル・JCEAマイページ・研修を申し込む -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- ログイン状態切替ピル -->
+        <button id="login-state-toggle" onclick="toggleLoginState()" class="hidden md:inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-jcea-aqua/40 bg-jcea-aquaSoft/60 hover:bg-jcea-aquaSoft text-jcea-navy transition cursor-pointer" title="ログイン／未ログイン表示を切り替えられます">
+          <span id="login-dot" class="w-2 h-2 rounded-full bg-jcea-green"></span>
+          <span id="login-state-text">受講生ログイン中</span>
+        </button>
+
+        <!-- JCEAマイページボタン -->
+        <button id="header-mypage-btn" onclick="switchView('mypage')" class="inline-flex items-center gap-2 text-xs sm:text-[13px] font-bold text-jcea-navy bg-jcea-aquaSoft hover:bg-jcea-greenSoft hover:text-jcea-green px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-jcea-aqua/50 transition cursor-pointer">
+          <i class="fa-regular fa-user text-jcea-aquaDeep"></i>
+          <span id="header-user-name">太田 由貴子 様</span>
+          <span class="hidden sm:inline-block text-[10px] bg-jcea-green text-white px-2 py-0.5 rounded font-extrabold">JCEAマイページ</span>
+        </button>
+
+        <!-- メインCTAボタン -->
+        <button onclick="openApplyModal('video15')" class="inline-flex items-center gap-1.5 bg-jcea-navy hover:bg-jcea-navyLight text-white text-xs sm:text-[13.5px] font-bold px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl shadow-sm transition cursor-pointer">
+          <span>研修を申し込む</span>
+          <i class="fa-solid fa-arrow-right text-[11px] hidden sm:inline"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- JCEAマイページ滞在時のサブヘッダーバー -->
+    <div id="mypage-subbar" class="hidden bg-jcea-navy text-white text-xs border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 bg-jcea-green text-white font-bold px-2.5 py-0.5 rounded text-[11px]">
+            <i class="fa-solid fa-graduation-cap text-jcea-aqua"></i> JCEAマイページ（学習管理LMS）
+          </span>
+          <span class="text-slate-200 hidden sm:inline">保育士等キャリアアップ研修・8科目目「保育実践研修」（15時間）</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <button onclick="switchView('lp')" class="text-jcea-aqua hover:text-white underline underline-offset-2 flex items-center gap-1 cursor-pointer">
+            <i class="fa-solid fa-arrow-left text-[10px]"></i> サービス案内トップへ戻る
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       VIEW 1: サービス紹介・トップページ（Public Service LP View）
+  ====================================================================== -->
+  <main id="view-lp">
+    <!-- 1. ヒーローセクション（ソフトアクア×ボタニカルグリーンの優しいグラデーション） -->
+    <section id="top" class="relative overflow-hidden bg-gradient-to-br from-[#EDF8FA] via-[#F5FBF5] to-[#FFFFFF] border-b border-jcea-aqua/30">
+      <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-jcea-aqua/25 blur-3xl pointer-events-none"></div>
+      <div class="absolute bottom-0 right-1/4 w-80 h-80 rounded-full bg-jcea-citrus/15 blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 lg:py-16">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+          <!-- 左カラム：7列 -->
+          <div class="lg:col-span-7 flex flex-col justify-between space-y-6 sm:space-y-8">
+            <!-- 上部バッジ行 -->
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <span class="inline-flex items-center px-3 py-1 rounded-lg border border-jcea-aquaDeep/40 bg-white text-xs font-extrabold text-jcea-navy shadow-2xs">
+                2026年度 全国対応・オンライン完結
+              </span>
+              <span class="text-xs sm:text-sm font-bold text-jcea-green">
+                厚生労働省ガイドライン準拠（第8科目）
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-jcea-navy bg-jcea-aquaSoft border border-jcea-aqua/60 px-3 py-1 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-jcea-green animate-pulse"></span>
+                スマホ・PCで24時間受講可
+              </span>
+            </div>
+
+            <!-- キャッチコピー＆メインタイトル -->
+            <div class="space-y-3">
+              <p class="text-sm sm:text-base font-bold text-slate-600">
+                子どもの姿に寄り添う、確かな実践力を育む。
+              </p>
+              <h1 class="text-3xl sm:text-5xl lg:text-[48px] font-black text-jcea-navy tracking-tight leading-[1.2]">
+                保育士等キャリアアップ研修<br />
+                <span class="text-jcea-green">【保育実践研修】</span>
+              </h1>
+            </div>
+
+            <!-- アクア×ボタニカルグリーン傾斜リボンバナー -->
+            <div class="pt-1">
+              <button onclick="openApplyModal('video15')" class="care-ribbon-badge w-full sm:w-auto px-5 sm:px-8 py-4 sm:py-5 flex items-center justify-between sm:justify-start gap-3 sm:gap-4 text-left cursor-pointer group">
+                <span class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white border-2 border-jcea-navy flex items-center justify-center text-jcea-green text-lg sm:text-xl shrink-0">
+                  <i class="fa-solid fa-stopwatch"></i>
+                </span>
+                <span class="text-lg sm:text-2xl lg:text-[26px] font-black text-jcea-navy tracking-tight">
+                  申込後、最短<span class="text-2xl sm:text-3xl lg:text-[34px] mx-0.5 text-jcea-green underline decoration-jcea-navy/30">5</span>分で動画視聴スタート
+                </span>
+                <span class="w-8 h-8 rounded-full bg-jcea-navy text-jcea-aqua flex items-center justify-center shrink-0 group-hover:translate-x-1 transition">
+                  <i class="fa-solid fa-play text-xs ml-0.5"></i>
+                </span>
+              </button>
+              <p class="text-xs sm:text-sm font-medium text-slate-600 mt-3.5">
+                オンライン決済完了後すぐに<strong>JCEAマイページ</strong>が開通し、全8単元（15時間）の研修動画をご視聴いただけます。
+              </p>
+            </div>
+
+            <!-- 修了証PDFダウンロード訴求＆クイックカード -->
+            <div class="pt-2 space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white border border-jcea-aqua/50 flex items-center justify-center text-jcea-green shadow-2xs shrink-0">
+                  <i class="fa-solid fa-file-pdf text-lg"></i>
+                </div>
+                <div>
+                  <h2 class="text-sm sm:text-base font-extrabold text-jcea-navy">修了証はJCEAマイページで確認・PDF即時ダウンロード</h2>
+                  <p class="text-xs text-slate-500">全単元の動画視聴と振り返りレポート完了後、全国有効の修了証PDFをその場で保存できます。</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <button onclick="openApplyModal('video15')" class="bg-jcea-navy hover:bg-jcea-navyLight text-white p-5 rounded-2xl text-left flex items-center justify-between shadow-card transition group cursor-pointer">
+                  <div>
+                    <span class="inline-block text-[11px] font-bold text-jcea-aqua mb-1">15時間動画完結コース・税込</span>
+                    <div class="text-lg sm:text-xl font-extrabold">全国対応（8,000円）</div>
+                    <span class="text-[11px] text-slate-300 mt-1 block">最短5分で視聴開始・テキストPDF付</span>
+                  </div>
+                  <span class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center group-hover:translate-x-1 transition">
+                    <i class="fa-solid fa-arrow-right text-sm"></i>
+                  </span>
+                </button>
+
+                <button onclick="switchView('mypage')" class="bg-white hover:bg-jcea-aquaSoft border border-jcea-aqua/60 hover:border-jcea-green text-jcea-navy p-5 rounded-2xl text-left flex items-center justify-between shadow-card transition group cursor-pointer">
+                  <div>
+                    <span class="inline-block text-[11px] font-bold text-jcea-green mb-1">LMS動画視聴・修了証発行体験</span>
+                    <div class="text-lg sm:text-xl font-extrabold">JCEAマイページを開く</div>
+                    <span class="text-[11px] text-slate-500 mt-1 block">動画差し替え管理・修了証DLも体験</span>
+                  </div>
+                  <span class="w-9 h-9 rounded-full bg-jcea-greenSoft text-jcea-green flex items-center justify-center group-hover:translate-x-1 transition">
+                    <i class="fa-solid fa-arrow-right text-sm"></i>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右カラム：5列（2つの受講コースカード＋法人案内） -->
+          <div class="lg:col-span-5 bg-white/95 backdrop-blur border border-jcea-aqua/40 rounded-3xl p-5 sm:p-6 shadow-card">
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-sm font-extrabold text-jcea-navy">保育実践研修 受講コース選択</span>
+              <span class="font-en text-[10px] font-bold tracking-widest text-jcea-aquaDeep uppercase">JCEA PROGRAMS</span>
+            </div>
+
+            <div class="space-y-3.5">
+              <!-- コースカード1：15時間動画研修（8,000円） -->
+              <div onclick="openApplyModal('video15')" class="rounded-2xl bg-[#EBF7EE] hover:bg-[#DDF2E3] border-2 border-jcea-green/35 p-4 sm:p-5 transition cursor-pointer group relative overflow-hidden">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[11px] font-bold text-jcea-green">一番人気・動画視聴で完結</span>
+                      <span class="text-[10px] font-extrabold bg-jcea-green text-white px-2 py-0.5 rounded-full">受付中</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-black text-jcea-navy group-hover:text-jcea-green transition">15時間動画研修</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">動画視聴＋単元確認テスト・レポートで完結。全国対応・24時間いつでも受講可能。</p>
+                    <div class="pt-1.5 flex items-baseline gap-2">
+                      <span class="text-2xl font-black text-jcea-navy">8,000円</span>
+                      <span class="text-[11px] text-slate-500">（税込・テキストPDF・修了証発行込）</span>
+                    </div>
+                  </div>
+                  <div class="w-10 h-10 rounded-full bg-white text-jcea-green flex items-center justify-center shadow-2xs shrink-0 mt-2 group-hover:translate-x-1 transition">
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- コースカード2：医師監修・動画＋Zoom研修（19,000円） -->
+              <div onclick="openApplyModal('zoom19')" class="rounded-2xl bg-[#EDF8FA] hover:bg-[#DDF2F6] border border-jcea-aquaDeep/35 p-4 sm:p-5 transition cursor-pointer group">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[11px] font-bold text-jcea-aquaDeep">小児科医・発達専門医監修</span>
+                      <span class="text-[10px] font-extrabold bg-jcea-navy text-white px-2 py-0.5 rounded-full">受付中</span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-black text-jcea-navy group-hover:text-jcea-aquaDeep transition">医師監修・動画＋Zoom研修</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">小児科医・発達専門医監修プログラム（動画11h）＋Zoomグループ演習（4h）付き。</p>
+                    <div class="pt-1.5 flex items-baseline gap-2">
+                      <span class="text-2xl font-black text-jcea-navy">19,000円</span>
+                      <span class="text-[11px] text-slate-500">（税込・Zoom演習指導・修了証発行込）</span>
+                    </div>
+                  </div>
+                  <div class="w-10 h-10 rounded-full bg-white text-jcea-aquaDeep flex items-center justify-center shadow-2xs shrink-0 mt-2 group-hover:translate-x-1 transition">
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- コースカード3：園・法人一括申込 -->
+              <div onclick="openCorporateModal()" class="rounded-2xl bg-[#F4F9F6] hover:bg-[#E7F3EC] border border-jcea-citrus/25 p-4 sm:p-5 transition cursor-pointer group">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="space-y-1">
+                    <span class="text-[11px] font-bold text-jcea-sandDark">園・施設・法人担当者様へ</span>
+                    <h3 class="text-base sm:text-lg font-black text-jcea-navy">職員の受講状況と修了証を一括管理</h3>
+                    <p class="text-xs text-slate-600">複数名まとめてお申し込み・請求書払い対応。処遇改善等加算Ⅱの申請書類作成も安心。</p>
+                  </div>
+                  <div class="w-10 h-10 rounded-full bg-white text-jcea-green flex items-center justify-center shadow-2xs shrink-0 mt-1 group-hover:translate-x-1 transition">
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 保育実践研修とは＆受講の流れ（JCEA受講ステップ） -->
+    <section id="about-practice" class="py-16 sm:py-20 bg-gradient-to-b from-white to-jcea-mist border-b border-jcea-aqua/25">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <!-- 保育実践研修とは（3つの特長） -->
+        <div class="text-center max-w-3xl mx-auto space-y-3">
+          <span class="text-xs font-extrabold text-jcea-green tracking-wider">ABOUT PRACTICAL TRAINING</span>
+          <h2 class="text-2xl sm:text-4xl font-black text-jcea-navy">保育実践研修（第8科目）とは？</h2>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+            保育士等キャリアアップ研修の「保育実践」は、保育現場における子どもの発達理解、遊びを通じた学びの環境構成、愛着形成、特別な配慮を必要とする子どもへの支援など、日々の保育の質を高める実践的知識と技術を15時間で体系的に習得する研修です。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl border border-jcea-aqua/35 p-6 shadow-card space-y-2.5">
+            <div class="w-11 h-11 rounded-xl bg-jcea-greenSoft text-jcea-green flex items-center justify-center text-lg">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h3 class="text-base font-black text-jcea-navy">全国すべての自治体で有効</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              厚生労働省ガイドラインに完全準拠した15時間課程。発行される修了証は全国の保育所・認定こども園・地域型保育事業等で有効です。
+            </p>
+          </div>
+          <div class="bg-white rounded-2xl border border-jcea-aqua/35 p-6 shadow-card space-y-2.5">
+            <div class="w-11 h-11 rounded-xl bg-jcea-aquaSoft text-jcea-aquaDeep flex items-center justify-center text-lg">
+              <i class="fa-solid fa-mobile-screen-button"></i>
+            </div>
+            <h3 class="text-base font-black text-jcea-navy">隙間時間で少しずつ受講可能</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              全8単元ごとに進捗が自動保存されるため、勤務の合間やご自宅からスマホ・タブレット・PCで無理なく受講を進められます。
+            </p>
+          </div>
+          <div class="bg-white rounded-2xl border border-jcea-aqua/35 p-6 shadow-card space-y-2.5">
+            <div class="w-11 h-11 rounded-xl bg-jcea-greenSoft text-jcea-citrus flex items-center justify-center text-lg">
+              <i class="fa-solid fa-bolt"></i>
+            </div>
+            <h3 class="text-base font-black text-jcea-navy">修了証PDFをその場で即時発行</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              全8単元の視聴と振り返りレポート提出が終わった瞬間に、JCEAマイページから協会公印入りの修了証PDFをダウンロードできます。
+            </p>
+          </div>
+        </div>
+
+        <!-- 受講の流れ（JCEA受講ステップ） -->
+        <div id="flow" class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pt-4">
+          <div class="lg:col-span-6 space-y-5">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-jcea-aquaSoft border border-jcea-aqua/50 text-jcea-navy text-xs font-extrabold">
+              <span class="w-2 h-2 rounded-full bg-jcea-green"></span>
+              申込み・受講・修了証管理をひとつに
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-black text-jcea-navy leading-tight">
+              受講の流れ（JCEA受講ステップ）<br />
+              <span class="text-jcea-green">最短5分で学習スタート</span>
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              煩雑な郵送手続きは一切不要。オンライン申込完了後すぐに「JCEAマイページ」へログインでき、講義動画の視聴からレポート提出、修了証PDFの発行までワンストップで完結します。
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="openApplyModal('video15')" class="bg-jcea-navy hover:bg-jcea-navyLight text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-sm transition cursor-pointer">
+                今すぐオンラインで申し込む
+              </button>
+              <button onclick="switchView('mypage')" class="bg-white hover:bg-jcea-aquaSoft text-jcea-navy border border-jcea-aquaDeep/50 font-bold text-sm px-6 py-3.5 rounded-xl transition cursor-pointer">
+                JCEAマイページを体験する
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="bg-white rounded-3xl border border-jcea-aqua/40 p-6 sm:p-8 shadow-card">
+              <div class="flex items-center gap-3.5 pb-5 border-b border-slate-100">
+                <div class="w-12 h-12 rounded-2xl bg-jcea-aquaSoft border border-jcea-aqua p-2 flex items-center justify-center shadow-2xs">
+                  <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                    <path d="M20 11.5C17.8 8.2 13.5 7.5 12.2 10.2C11 12.6 15.5 13.5 20 11.5Z" stroke="#4FA8B8" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M20 11.5C22.2 8.2 26.5 7.5 27.8 10.2C29 12.6 24.5 13.5 20 11.5Z" stroke="#4FA8B8" stroke-width="1.8" stroke-linecap="round"/>
+                    <rect x="8.5" y="13.5" width="23" height="17" rx="3.5" fill="#8FD3DE" stroke="#112D44" stroke-width="1.6"/>
+                    <circle cx="28.5" cy="28.5" r="5.5" fill="#2EA856" stroke="#FFFFFF" stroke-width="1.5"/>
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-lg font-black text-jcea-navy">JCEA受講ステップ（全3段階）</h3>
+                  <p class="text-xs text-slate-500">迷わず申し込みから修了証ダウンロードまで進めます</p>
+                </div>
+              </div>
+
+              <div class="space-y-3.5 mt-5">
+                <div class="flex items-center justify-between bg-[#F5FAFB] border border-jcea-aqua/25 rounded-2xl p-4">
+                  <div class="flex items-center gap-3.5">
+                    <span class="w-8 h-8 rounded-lg bg-jcea-aquaSoft text-jcea-aquaDeep font-en font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
+                    <div>
+                      <div class="text-sm font-extrabold text-jcea-navy">オンライン申込・決済</div>
+                      <div class="text-xs text-slate-500">コース選択と受講者情報を入力し決済完了（最短3分）</div>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-jcea-green text-sm"></i>
+                </div>
+
+                <div class="flex items-center justify-between bg-[#F5FAFB] border border-jcea-aqua/25 rounded-2xl p-4">
+                  <div class="flex items-center gap-3.5">
+                    <span class="w-8 h-8 rounded-lg bg-jcea-aquaSoft text-jcea-aquaDeep font-en font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
+                    <div>
+                      <div class="text-sm font-extrabold text-jcea-navy">マイページで動画視聴・レポート提出</div>
+                      <div class="text-xs text-slate-500">全8単元（計15時間）の動画視聴と振り返りレポート提出</div>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-jcea-green text-sm"></i>
+                </div>
+
+                <div class="flex items-center justify-between bg-[#F5FAFB] border border-jcea-aqua/25 rounded-2xl p-4">
+                  <div class="flex items-center gap-3.5">
+                    <span class="w-8 h-8 rounded-lg bg-jcea-greenSoft text-jcea-green font-en font-extrabold text-sm flex items-center justify-center shrink-0">3</span>
+                    <div>
+                      <div class="text-sm font-extrabold text-jcea-navy">修了証PDF即座に発行・保存</div>
+                      <div class="text-xs text-slate-500">全単元修了と同時に公的研修修了証をダウンロード</div>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-check text-jcea-green text-sm"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 全8単元カリキュラム（計15時間） -->
+    <section id="curriculum" class="py-16 sm:py-20 bg-white border-b border-jcea-aqua/25">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto space-y-3 mb-12">
+          <span class="text-xs font-extrabold text-jcea-green tracking-wider">CURRICULUM & SYLLABUS</span>
+          <h2 class="text-2xl sm:text-4xl font-black text-jcea-navy">
+            保育実践研修 全8単元カリキュラム（計15時間）
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600">
+            厚生労働省「保育士等キャリアアップ研修ガイドライン」に基づき、現代的課題から発達理解、環境構成、乳児・幼児保育、合理的配慮、保護者連携、カリキュラム・マネジメントまで全8単元（15時間）で構成されています。
+          </p>
+        </div>
+
+        <div id="lp-curriculum-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <!-- JavaScriptで全8単元を動的に描画 -->
+        </div>
+
+        <div class="mt-8 text-center">
+          <button onclick="switchView('mypage')" class="inline-flex items-center gap-2 text-sm font-bold text-jcea-navy hover:text-jcea-green bg-jcea-aquaSoft hover:bg-jcea-greenSoft border border-jcea-aqua/50 px-6 py-3 rounded-xl transition cursor-pointer">
+            <i class="fa-solid fa-circle-play text-jcea-green"></i>
+            <span>JCEAマイページで実際の講義動画プレーヤー・単元リストを見る</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. コース比較・料金セクション -->
+    <section id="courses" class="py-16 sm:py-20 bg-jcea-mist border-b border-jcea-aqua/25">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto space-y-2 mb-12">
+          <span class="text-xs font-extrabold text-jcea-green">保育士等キャリアアップ研修・8科目目</span>
+          <h2 class="text-2xl sm:text-4xl font-black text-jcea-navy">コース・料金プラン</h2>
+          <p class="text-sm text-slate-600">どちらのコースも修了時には同一の「保育士等キャリアアップ研修 修了証（保育実践・15時間）」が発行されます。</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto">
+          <!-- プラン1：15時間動画研修（8,000円） -->
+          <div class="bg-white rounded-3xl border-2 border-jcea-green p-6 sm:p-8 shadow-card relative flex flex-col justify-between">
+            <div class="absolute -top-3.5 left-6 bg-jcea-green text-white text-xs font-extrabold px-3.5 py-1 rounded-full shadow-xs">
+              おすすめ・動画視聴のみで完結
+            </div>
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2 pt-1">
+                <span class="text-xs font-extrabold text-jcea-green">全国対応・オンデマンド受講</span>
+                <span class="text-xs font-bold text-slate-500 bg-jcea-greenSoft px-2.5 py-0.5 rounded-md">全8単元・15時間</span>
+              </div>
+              <h3 class="text-2xl font-black text-jcea-navy mb-2">15時間動画研修</h3>
+              <p class="text-sm text-slate-600 mb-6">
+                動画視聴＋単元確認テスト・レポートで完結する標準コースです。日程調整が不要なため、シフト勤務の保育士様や年度末までの修了を目指す方に最適です。
+              </p>
+
+              <div class="bg-jcea-greenSoft/75 rounded-2xl p-5 mb-6 flex items-baseline justify-between">
+                <div>
+                  <span class="text-xs font-bold text-slate-500 block">受講料（テキストPDF・修了証発行費込）</span>
+                  <span class="text-3xl sm:text-4xl font-black text-jcea-navy">8,000<span class="text-base font-bold ml-1">円（税込）</span></span>
+                </div>
+                <span class="text-xs font-extrabold text-jcea-green bg-white px-3 py-1.5 rounded-lg border border-jcea-green/30">
+                  最短5分で開始
+                </span>
+              </div>
+
+              <ul class="space-y-3 text-sm text-slate-700 mb-8">
+                <li class="flex items-start gap-2.5">
+                  <i class="fa-solid fa-circle-check text-jcea-green mt-1"></i>
+                  <span>全8単元（計15時間）の講義動画を24時間視聴可能（受講有効期限90日間）</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i class="fa-solid fa-circle-check text-jcea-green mt-1"></i>
+                  <span>各単元のデジタルレジュメ資料ダウンロード付き</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i class="fa-solid fa-circle-check text-jcea-green mt-1"></i>
+                  <span>全単元修了後、JCEAマイページから修了証PDFを即時発行</span>
+                </li>
+              </ul>
+            </div>
+
+            <button onclick="openApplyModal('video15')" class="w-full bg-jcea-green hover:bg-jcea-greenDark text-white font-extrabold py-4 rounded-2xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>15時間動画研修を申し込む</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+          </div>
+
+          <!-- プラン2：医師監修・動画＋Zoom研修（19,000円） -->
+          <div class="bg-white rounded-3xl border border-jcea-aquaDeep/40 p-6 sm:p-8 shadow-card flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2 pt-1">
+                <span class="text-xs font-extrabold text-jcea-aquaDeep">小児科医・発達専門医監修</span>
+                <span class="text-xs font-bold text-slate-500 bg-jcea-aquaSoft px-2.5 py-0.5 rounded-md">動画11h＋Zoom4h</span>
+              </div>
+              <h3 class="text-2xl font-black text-jcea-navy mb-2">医師監修・動画＋Zoom研修</h3>
+              <p class="text-sm text-slate-600 mb-6">
+                小児科医・発達専門医監修プログラム（事前動画11時間）に加え、Zoomライブ演習（4時間）で他園の保育士と事例検討・意見交換を行う実践強化コースです。
+              </p>
+
+              <div class="bg-jcea-aquaSoft rounded-2xl p-5 mb-6 flex items-baseline justify-between">
+                <div>
+                  <span class="text-xs font-bold text-slate-500 block">受講料（Zoom演習指導・修了証発行費込）</span>
+                  <span class="text-3xl sm:text-4xl font-black text-jcea-navy">19,000<span class="text-base font-bold ml-1">円（税込）</span></span>
+                </div>
+                <span class="text-xs font-extrabold text-jcea-navy bg-white px-3 py-1.5 rounded-lg border border-jcea-aquaDeep/40">
+                  現在募集中
+                </span>
+              </div>
+
+              <ul class="space-y-3 text-sm text-slate-700 mb-8">
+                <li class="flex items-start gap-2.5">
+                  <i class="fa-solid fa-circle-check text-jcea-aquaDeep mt-1"></i>
+                  <span>小児科医・発達専門医監修の特別講義（発達支援・愛着・合理的配慮）</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i class="fa-solid fa-circle-check text-jcea-aquaDeep mt-1"></i>
+                  <span>Zoomライブ演習付き（月2回開催・日程変更無料対応）</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i class="fa-solid fa-circle-check text-jcea-aquaDeep mt-1"></i>
+                  <span>自治体提出用の公的修了証PDFをJCEAマイページで発行</span>
+                </li>
+              </ul>
+            </div>
+
+            <button onclick="openApplyModal('zoom19')" class="w-full bg-jcea-navy hover:bg-jcea-navyLight text-white font-extrabold py-4 rounded-2xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>医師監修・動画＋Zoom研修を申し込む</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. よくある質問（FAQ） -->
+    <section id="faq" class="py-16 sm:py-20 bg-white border-b border-jcea-aqua/25">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center space-y-2 mb-10">
+          <span class="text-xs font-extrabold text-jcea-green">FAQ</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-jcea-navy">よくあるご質問</h2>
+        </div>
+
+        <div class="space-y-3" id="faq-accordion">
+          <div class="border border-jcea-aqua/35 rounded-2xl overflow-hidden bg-white">
+            <button onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-extrabold text-sm sm:text-base text-jcea-navy hover:bg-jcea-aquaSoft/50 transition cursor-pointer">
+              <span>Q. 発行される修了証は、処遇改善等加算や全国の自治体で有効ですか？</span>
+              <i class="fa-solid fa-chevron-down text-jcea-green transition-transform duration-200"></i>
+            </button>
+            <div class="hidden px-6 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+              はい、一般社団法人 日本保育キャリア教育協会（JCEA）が実施する本研修は、厚生労働省「保育士等キャリアアップ研修ガイドライン」に基づく15時間カリキュラムを実施しており、発行される修了証は全国の都道府県・市区町村で有効です。
+            </div>
+          </div>
+
+          <div class="border border-jcea-aqua/35 rounded-2xl overflow-hidden bg-white">
+            <button onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-extrabold text-sm sm:text-base text-jcea-navy hover:bg-jcea-aquaSoft/50 transition cursor-pointer">
+              <span>Q. 動画は途中で止めて、別の日に続きから視聴できますか？</span>
+              <i class="fa-solid fa-chevron-down text-jcea-green transition-transform duration-200"></i>
+            </button>
+            <div class="hidden px-6 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+              はい、24時間いつでもPC・スマートフォン・タブレットから受講いただけます。単元ごとに進捗とレポートが自動保存されるため、1日1単元ずつなどご自身のペースで進められます。
+            </div>
+          </div>
+
+          <div class="border border-jcea-aqua/35 rounded-2xl overflow-hidden bg-white">
+            <button onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-extrabold text-sm sm:text-base text-jcea-navy hover:bg-jcea-aquaSoft/50 transition cursor-pointer">
+              <span>Q. 保育園・法人として複数名の職員分を一括で申し込み・請求書払いはできますか？</span>
+              <i class="fa-solid fa-chevron-down text-jcea-green transition-transform duration-200"></i>
+            </button>
+            <div class="hidden px-6 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+              可能です。申し込みフォームで「法人・施設一括申込」および「銀行振込・法人請求書払い」をご選択いただけます。請求書PDFも即時発行され、全職員の修了証控えもまとめて確認できます。
+            </div>
+          </div>
+
+          <div class="border border-jcea-aqua/35 rounded-2xl overflow-hidden bg-white">
+            <button onclick="toggleFaq(this)" class="w-full px-6 py-4 text-left flex items-center justify-between gap-4 font-extrabold text-sm sm:text-base text-jcea-navy hover:bg-jcea-aquaSoft/50 transition cursor-pointer">
+              <span>Q. 修了証はいつダウンロードできますか？</span>
+              <i class="fa-solid fa-chevron-down text-jcea-green transition-transform duration-200"></i>
+            </button>
+            <div class="hidden px-6 pb-5 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+              全8単元の動画視聴と振り返りレポートの提出が完了した瞬間に、JCEAマイページ上で修了証が自動発行され、PDF・PNG画像での保存およびA4印刷が即座に可能になります。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. JCEAマイページ＆法人・園向け案内バナー -->
+    <section id="corporate" class="py-14 sm:py-16 bg-jcea-surface">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- 左：受講中・修了済みの方 -->
+          <div class="rounded-3xl bg-gradient-to-br from-jcea-aquaSoft to-white border-2 border-jcea-aquaDeep/45 p-7 sm:p-8 shadow-card flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <span class="text-xs font-extrabold text-jcea-green">受講中・修了済みの方</span>
+              <h3 class="text-xl sm:text-2xl font-black text-jcea-navy">受講状況と修了証はJCEAマイページで確認</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                動画視聴、単元振り返りレポート提出、受講進捗、発行済みの修了証（PDFダウンロード）を、ご自身のJCEAマイページからいつでも確認できます。
+              </p>
+            </div>
+            <div class="pt-6">
+              <button onclick="switchView('mypage')" class="bg-jcea-green hover:bg-jcea-greenDark text-white font-bold text-sm px-6 py-3.5 rounded-xl shadow-sm transition cursor-pointer">
+                JCEAマイページを開く
+              </button>
+            </div>
+          </div>
+
+          <!-- 右：法人・園の方へ -->
+          <div class="rounded-3xl bg-white border border-jcea-citrus/35 p-7 sm:p-8 shadow-card flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <span class="text-xs font-extrabold text-jcea-sandDark">園・施設・法人の方へ</span>
+              <h3 class="text-xl sm:text-2xl font-black text-jcea-navy">職員の受講状況と修了証を一括管理</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                法人請求書払い、複数職員のアカウント一括発行、修了証の提出確認・控えダウンロードなどを、園・法人向け管理窓口でスムーズに行えます。
+              </p>
+            </div>
+            <div class="pt-6">
+              <button onclick="openCorporateModal()" class="bg-white hover:bg-jcea-greenSoft text-jcea-navy border border-jcea-navy font-bold text-sm px-6 py-3.5 rounded-xl transition cursor-pointer">
+                法人・園向け案内を見る
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ボトムCTA -->
+        <div class="text-center py-6 space-y-4">
+          <h2 class="text-2xl sm:text-3xl font-black text-jcea-navy">明日の保育につながる学びを、オンラインで。</h2>
+          <p class="text-sm text-slate-500">オンライン申込後、最短5分で動画視聴を開始できます。</p>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button onclick="openApplyModal('video15')" class="bg-jcea-navy hover:bg-jcea-navyLight text-white font-bold text-sm px-7 py-3.5 rounded-xl shadow-sm transition cursor-pointer">
+              研修を申し込む
+            </button>
+            <button onclick="switchView('mypage')" class="bg-white hover:bg-jcea-aquaSoft text-jcea-navy border border-jcea-aquaDeep/50 font-bold text-sm px-7 py-3.5 rounded-xl transition cursor-pointer">
+              JCEAマイページを体験する
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       VIEW 2: JCEAマイページ（受講生LMS＆運営者向け動画差し替え・修了証発行）
+  ====================================================================== -->
+  <section id="view-mypage" class="hidden min-h-screen bg-jcea-mist pb-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-6">
+
+      <!-- 上部：受講生ダッシュボード＆進捗サマリー -->
+      <div class="bg-white rounded-3xl border border-jcea-aqua/40 p-5 sm:p-7 shadow-card">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 pb-6 border-b border-slate-100">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold bg-jcea-greenSoft text-jcea-green px-2.5 py-1 rounded-lg">
+                受講中コース
+              </span>
+              <span id="mp-course-badge" class="text-xs font-bold text-jcea-navy bg-jcea-aquaSoft px-2.5 py-1 rounded-lg">
+                15時間動画研修（全国対応）
+              </span>
+              <span class="text-xs text-slate-400">受講ID: <span id="mp-student-id" class="font-en font-bold text-slate-600">JCEA-2026-0842</span></span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-black text-jcea-navy pt-1">
+              保育士等キャリアアップ研修【保育実践研修】（全8単元・15時間）
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500">
+              受講者：<span id="mp-student-name" class="font-bold text-jcea-navy">太田 由貴子</span> 様（<span id="mp-workplace">ひまわり保育園</span>）
+            </p>
+          </div>
+
+          <!-- 管理者向け「動画差し替えモード」トグル＆テスト用一括修了ボタン -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="toggle-admin-btn" onclick="toggleAdminMode()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-extrabold transition cursor-pointer bg-jcea-aquaSoft/60 border-jcea-aquaDeep/50 text-jcea-navy hover:bg-jcea-aquaSoft">
+              <i class="fa-solid fa-sliders text-jcea-aquaDeep"></i>
+              <span id="admin-mode-label">動画差し替え・管理モード：OFF</span>
+            </button>
+
+            <button onclick="completeAllUnitsForDemo()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-jcea-greenSoft hover:bg-jcea-green text-jcea-green hover:text-white text-xs font-extrabold transition cursor-pointer" title="修了証ダウンロード機能をすぐにテストできます">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>テスト用：全8単元を一括修了にする</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4つの進捗KPIステータスカード -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 pt-6">
+          <div class="bg-[#F6FAFB] rounded-2xl p-4 border border-jcea-aqua/25">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-1.5">
+              <span>全体修了進捗</span>
+              <span id="mp-progress-percent" class="font-en text-base font-extrabold text-jcea-green">25%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="mp-progress-bar" class="h-full bg-jcea-green rounded-full transition-all duration-500" style="width: 25%"></div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2">全8単元（計15.0時間）</p>
+          </div>
+
+          <div class="bg-[#F6FAFB] rounded-2xl p-4 border border-jcea-aqua/25">
+            <div class="text-xs font-bold text-slate-500 mb-1">視聴・レポート完了</div>
+            <div class="flex items-baseline gap-1">
+              <span id="mp-completed-count" class="font-en text-2xl font-extrabold text-jcea-navy">2</span>
+              <span class="text-xs font-bold text-slate-500">/ 8 単元完了</span>
+            </div>
+            <p class="text-[11px] text-jcea-green font-bold mt-1" id="mp-watch-hours">累計視聴時間：3.5 / 15.0時間</p>
+          </div>
+
+          <div class="bg-[#F6FAFB] rounded-2xl p-4 border border-jcea-aqua/25">
+            <div class="text-xs font-bold text-slate-500 mb-1">振り返りレポート</div>
+            <div class="text-base sm:text-lg font-extrabold text-jcea-navy" id="mp-report-status">2 / 8 単元提出済</div>
+            <p class="text-[11px] text-slate-500 mt-1">各単元10文字以上で提出完了</p>
+          </div>
+
+          <div class="bg-[#F6FAFB] rounded-2xl p-4 border border-jcea-aqua/25 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">修了証発行</span>
+              <span id="mp-cert-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-200 text-slate-600">受講中</span>
+            </div>
+            <button id="mp-open-cert-btn" onclick="openCertificateModal()" disabled class="mt-2 w-full py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition bg-slate-200 text-slate-400 cursor-not-allowed">
+              <i class="fa-solid fa-award"></i>
+              <span>修了証を発行・DL</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 管理者用：全8単元の動画差し替え・編集パネル（adminModeがONのとき表示） -->
+      <div id="admin-video-editor" class="hidden bg-jcea-aquaSoft/85 border-2 border-jcea-aquaDeep rounded-3xl p-5 sm:p-6 shadow-card space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-jcea-aquaDeep/25">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-jcea-navy text-jcea-aqua flex items-center justify-center">
+              <i class="fa-solid fa-film"></i>
+            </span>
+            <div>
+              <h2 class="text-base font-black text-jcea-navy">運営者・講師用：動画差し替え・カリキュラム管理パネル</h2>
+              <p class="text-xs text-slate-600">各単元のタイトル・時間・担当講師・動画URL（MP4直リンク / YouTube URL自動埋め込み変換）またはPC内のローカル動画ファイルを差し替えて保存できます。</p>
+            </div>
+          </div>
+          <button onclick="resetVideosToDefault()" class="text-xs font-extrabold text-jcea-navy bg-white hover:bg-slate-50 border border-jcea-aquaDeep/40 px-3.5 py-2 rounded-xl self-start sm:self-center cursor-pointer transition">
+            <i class="fa-solid fa-rotate-left mr-1"></i> 初期設定に戻す
+          </button>
+        </div>
+
+        <!-- 全8単元のインライン一括編集テーブル -->
+        <div id="admin-all-units-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+          <!-- JavaScriptで全8単元の編集行を描画 -->
+        </div>
+      </div>
+
+      <!-- メインLMSエリア：左（動画プレーヤー＆レポート）＋ 右（全8単元リスト＆修了証ガイド） -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- 左8列：動画プレーヤー＆振り返りレポート提出 -->
+        <div class="lg:col-span-8 space-y-6">
+          <div class="bg-white rounded-3xl border border-jcea-aqua/40 overflow-hidden shadow-card">
+            <!-- プレーヤー上部ヘッダー -->
+            <div class="px-5 sm:px-6 py-4 bg-jcea-navy text-white flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span id="player-unit-badge" class="bg-jcea-green text-white text-xs font-extrabold px-2.5 py-1 rounded-lg">第1単元</span>
+                <h2 id="player-unit-title" class="text-sm sm:text-base font-extrabold">保育実践における基本と現代的課題</h2>
+              </div>
+              <span id="player-unit-duration" class="text-xs font-bold text-jcea-aqua">
+                <i class="fa-regular fa-clock mr-1"></i>標準時間：1時間50分
+              </span>
+            </div>
+
+            <!-- 動画表示コンテナ（16:9レスポンシブ） -->
+            <div class="relative w-full aspect-video bg-slate-950 flex items-center justify-center">
+              <video id="lecture-video-player" controls playsinline class="w-full h-full object-contain bg-black">
+                <source id="lecture-video-source" src="" type="video/mp4" />
+                お使いのブラウザは動画再生に対応していません。
+              </video>
+              <iframe id="lecture-iframe-player" class="hidden w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+
+            <!-- プレーヤー下部コントロール＆資料DL -->
+            <div class="p-5 sm:p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                <div>
+                  <span class="text-xs font-bold text-jcea-green block">担当講師：<span id="player-instructor">小児発達学博士・主任保育士 監修</span></span>
+                  <p id="player-unit-desc" class="text-xs sm:text-sm text-slate-600 mt-1">
+                    保育所保育指針における「保育実践」の位置づけと、現代の子ども・子育てを取り巻く環境変化を踏まえた保育者の専門性を学びます。
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="markVideoWatchedOnly()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-jcea-greenSoft hover:bg-jcea-green text-jcea-green hover:text-white text-xs font-extrabold transition cursor-pointer">
+                    <i class="fa-solid fa-eye"></i>
+                    <span>視聴完了にする</span>
+                  </button>
+                  <button onclick="downloadUnitHandout()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-jcea-aquaSoft hover:bg-jcea-aqua/50 text-jcea-navy text-xs font-extrabold transition cursor-pointer">
+                    <i class="fa-solid fa-file-arrow-down text-jcea-aquaDeep"></i>
+                    <span>単元レジュメ保存</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 振り返りレポート＆単元完了フォーム -->
+              <div class="bg-[#F6FAFB] rounded-2xl p-4 sm:p-5 border border-jcea-aqua/30 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-extrabold text-jcea-navy flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-jcea-green"></i>
+                    <span>単元振り返りレポート提出（理解度確認）</span>
+                  </h3>
+                  <span id="unit-completion-pill" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-jcea-aquaSoft text-jcea-navy">
+                    未完了
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500">
+                  講義を視聴して学んだポイントや、自園の保育実践に活かしたい工夫を入力して「視聴完了・レポート提出」を押してください。
+                </p>
+                <textarea id="unit-report-input" rows="3" placeholder="例：子どもの主体的な遊びを支えるために、コーナーの環境構成と保育者の援助のタイミングを職員間で共有したいと感じました。" class="w-full rounded-xl border border-slate-300 bg-white p-3 text-sm text-jcea-navy focus:outline-none focus:ring-2 focus:ring-jcea-green"></textarea>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <span class="text-[11px] text-slate-400">※ 提出するとこの単元が「受講済」として記録されます</span>
+                  <button onclick="submitUnitCompletion()" class="bg-jcea-green hover:bg-jcea-greenDark text-white text-xs sm:text-sm font-extrabold px-6 py-3 rounded-xl shadow-xs transition flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>この単元の視聴完了・レポートを提出する</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右4列：全8単元カリキュラム一覧＆修了証案内 -->
+        <div class="lg:col-span-4 space-y-5">
+          <div class="bg-white rounded-3xl border border-jcea-aqua/40 p-5 shadow-card">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+              <h3 class="text-sm font-black text-jcea-navy">カリキュラム一覧（全8単元）</h3>
+              <span class="text-xs font-bold text-jcea-green">合計 15時間</span>
+            </div>
+
+            <div id="mypage-unit-list" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+              <!-- JavaScriptで8単元リストを描画 -->
+            </div>
+          </div>
+
+          <!-- 修了証発行ガイドカード -->
+          <div class="bg-gradient-to-br from-jcea-navy to-jcea-navyLight text-white rounded-3xl p-6 shadow-card space-y-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-jcea-aqua text-jcea-navy flex items-center justify-center text-lg shrink-0">
+                <i class="fa-solid fa-certificate"></i>
+              </div>
+              <div>
+                <span class="text-[10px] font-extrabold text-jcea-aqua uppercase tracking-wider">OFFICIAL CERTIFICATE</span>
+                <h4 class="text-base font-black">公的研修修了証の発行</h4>
+              </div>
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">
+              全8単元の視聴およびレポート提出が完了すると、厚生労働省ガイドライン準拠の「保育士等キャリアアップ研修 修了証（15時間）」をPDFで即時ダウンロードできます。
+            </p>
+            <button id="sidebar-cert-btn" onclick="openCertificateModal()" class="w-full py-3 rounded-xl font-extrabold text-xs transition flex items-center justify-center gap-2 bg-white/15 text-slate-300 cursor-not-allowed">
+              <i class="fa-solid fa-lock"></i>
+              <span>全8単元完了後に発行可能</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       共通ダークネイビーフッター（ギフトリボン×若葉SVGロゴ＆協会情報）
+  ====================================================================== -->
+  <footer class="bg-jcea-navy text-white pt-14 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+        <!-- 左：協会概要（5列） -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-white/10 border border-jcea-aqua/40 p-1.5 flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                <path d="M20 11.5C17.8 8.2 13.5 7.5 12.2 10.2C11 12.6 15.5 13.5 20 11.5Z" stroke="#8FD3DE" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M20 11.5C22.2 8.2 26.5 7.5 27.8 10.2C29 12.6 24.5 13.5 20 11.5Z" stroke="#8FD3DE" stroke-width="1.8" stroke-linecap="round"/>
+                <rect x="8.5" y="13.5" width="23" height="17" rx="3.5" fill="#8FD3DE" stroke="#FFFFFF" stroke-width="1.4"/>
+                <circle cx="28.5" cy="28.5" r="5.5" fill="#2EA856" stroke="#FFFFFF" stroke-width="1.4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="font-en font-extrabold text-xl tracking-tight">JCEA</div>
+              <div class="text-[11px] text-slate-300">一般社団法人 日本保育キャリア教育協会</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed max-w-sm">
+            一般社団法人 日本保育キャリア教育協会（JCEA）は、全国の保育士・保育教諭の専門性向上を支えるオンライン研修（保育実践研修・保育士等キャリアアップ研修）を提供しています。
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <span class="text-[11px] font-bold px-3 py-1 rounded-md border border-jcea-aqua/40 text-jcea-aqua">国ガイドライン準拠研修</span>
+            <span class="text-[11px] font-bold px-3 py-1 rounded-md border border-jcea-citrus/50 text-emerald-300">修了証発行対応（全国有効）</span>
+          </div>
+          <div class="pt-2">
+            <button onclick="openContactModal()" class="inline-flex items-center gap-2 bg-white text-jcea-navy hover:bg-jcea-aquaSoft font-bold text-xs px-5 py-2.5 rounded-lg transition cursor-pointer">
+              <span>お問い合わせ</span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+            </button>
+            <p class="text-[11px] text-slate-400 mt-2">受付時間：平日 10:00〜17:30</p>
+          </div>
+        </div>
+
+        <!-- 研修について（3列） -->
+        <div class="lg:col-span-3 space-y-3">
+          <h4 class="text-xs font-extrabold text-jcea-aqua tracking-wider">保育実践研修について</h4>
+          <ul class="space-y-2.5 text-xs text-slate-300">
+            <li><a href="#top" onclick="switchView('lp')" class="hover:text-white transition">保育実践研修 トップ</a></li>
+            <li><a href="#courses" onclick="switchView('lp')" class="hover:text-white transition">15時間動画研修（8,000円）</a></li>
+            <li><a href="#courses" onclick="switchView('lp')" class="hover:text-white transition">医師監修・動画＋Zoom研修（19,000円）</a></li>
+            <li><a href="#curriculum" onclick="switchView('lp')" class="hover:text-white transition">全8単元カリキュラム要綱</a></li>
+            <li><a href="#flow" onclick="switchView('lp')" class="hover:text-white transition">JCEA受講ステップ</a></li>
+          </ul>
+        </div>
+
+        <!-- 受講者サポート（2列） -->
+        <div class="lg:col-span-2 space-y-3">
+          <h4 class="text-xs font-extrabold text-jcea-aqua tracking-wider">受講者サポート</h4>
+          <ul class="space-y-2.5 text-xs text-slate-300">
+            <li><button onclick="switchView('mypage')" class="hover:text-white transition cursor-pointer">JCEAマイページ</button></li>
+            <li><button onclick="openCorporateModal()" class="hover:text-white transition cursor-pointer">法人・園一括申込案内</button></li>
+            <li><a href="#faq" onclick="switchView('lp')" class="hover:text-white transition">よくあるご質問（FAQ）</a></li>
+            <li><button onclick="openContactModal()" class="hover:text-white transition cursor-pointer">お問い合わせ</button></li>
+          </ul>
+        </div>
+
+        <!-- 協会概要（2列） -->
+        <div class="lg:col-span-2 space-y-3">
+          <h4 class="text-xs font-extrabold text-jcea-aqua tracking-wider">協会概要</h4>
+          <ul class="space-y-2.5 text-xs text-slate-300">
+            <li><button onclick="openSyllabusModal()" class="hover:text-white transition cursor-pointer">協会概要・研修実施規定</button></li>
+            <li><button onclick="openSyllabusModal()" class="hover:text-white transition cursor-pointer">プライバシーポリシー</button></li>
+            <li><button onclick="openSyllabusModal()" class="hover:text-white transition cursor-pointer">特定商取引法に基づく表記</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 下部：講師募集カード -->
+      <div class="py-6 border-b border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <span class="font-en text-[10px] font-bold tracking-widest text-jcea-aqua uppercase block">JOIN OUR FACULTY</span>
+          <span class="text-sm font-black text-white">保育実践研修 監修・登壇講師募集</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:w-auto">
+          <button onclick="openContactModal()" class="bg-white/5 hover:bg-white/10 border border-white/15 rounded-xl px-4 py-3 text-left flex items-center justify-between gap-4 transition cursor-pointer">
+            <div>
+              <div class="text-xs font-extrabold text-white">保育実践・発達支援の研修講師募集</div>
+              <div class="text-[11px] text-slate-400">主任保育士・大学教員・臨床心理士の方へ</div>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
+          </button>
+          <button onclick="openContactModal()" class="bg-white/5 hover:bg-white/10 border border-white/15 rounded-xl px-4 py-3 text-left flex items-center justify-between gap-4 transition cursor-pointer">
+            <div>
+              <div class="text-xs font-extrabold text-white">小児科医・医療監修アドバイザー募集</div>
+              <div class="text-[11px] text-slate-400">動画＋Zoom研修プログラム監修パートナー</div>
+            </div>
+            <i class="fa-solid fa-arrow-up-right-from-square text-xs text-slate-400"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
+        <p>© 2026 一般社団法人 日本保育キャリア教育協会 (JCEA) All Rights Reserved.</p>
+        <p>保育士等キャリアアップ研修【保育実践研修】オンラインLMSポータル</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL 1: オンライン申込・決済モーダル（"研修を申し込む"）
+  ====================================================================== -->
+  <div id="apply-modal" class="hidden fixed inset-0 z-50 bg-jcea-navy/60 backdrop-blur-xs overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-jcea-aqua/40 overflow-hidden my-auto">
+      <div class="bg-jcea-navy text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="bg-jcea-aqua text-jcea-navy text-[11px] font-black px-2.5 py-0.5 rounded-md">最短5分で受講開始</span>
+          <h3 class="text-base sm:text-lg font-black">保育実践研修 オンライン受講申込・決済</h3>
+        </div>
+        <button onclick="closeApplyModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="apply-form" onsubmit="handlePaymentSubmit(event)" class="p-6 sm:p-7 space-y-5 max-h-[82vh] overflow-y-auto">
+        <!-- Step 1: コース選択 & 個人/法人切替 -->
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-extrabold text-jcea-navy">1. 受講コース・申込区分を選択してください</label>
+            <div class="inline-flex rounded-xl bg-jcea-mist p-1 text-xs font-extrabold border border-jcea-aqua/30">
+              <label class="cursor-pointer">
+                <input type="radio" name="applicantType" value="individual" checked onchange="toggleApplicantType()" class="peer sr-only" />
+                <span class="block px-3 py-1 rounded-lg peer-checked:bg-white peer-checked:text-jcea-navy text-slate-500 shadow-2xs transition">個人申込</span>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="applicantType" value="corporate" onchange="toggleApplicantType()" class="peer sr-only" />
+                <span class="block px-3 py-1 rounded-lg peer-checked:bg-white peer-checked:text-jcea-navy text-slate-500 shadow-2xs transition">法人・園一括申込</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="courseType" value="video15" checked onchange="updateModalPrice()" class="peer sr-only" />
+              <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-jcea-green peer-checked:bg-jcea-greenSoft/70 transition">
+                <div class="text-xs font-extrabold text-jcea-green">15時間動画研修</div>
+                <div class="text-lg font-black text-jcea-navy mt-0.5">8,000円 <span class="text-xs font-normal text-slate-500">(税込)</span></div>
+                <div class="text-[11px] text-slate-500 mt-1">動画視聴＋単元確認テスト・レポートで完結</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="courseType" value="zoom19" onchange="updateModalPrice()" class="peer sr-only" />
+              <div class="p-4 rounded-2xl border-2 border-slate-200 peer-checked:border-jcea-aquaDeep peer-checked:bg-jcea-aquaSoft/80 transition">
+                <div class="text-xs font-extrabold text-jcea-aquaDeep">医師監修・動画＋Zoom研修</div>
+                <div class="text-lg font-black text-jcea-navy mt-0.5">19,000円 <span class="text-xs font-normal text-slate-500">(税込)</span></div>
+                <div class="text-[11px] text-slate-500 mt-1">小児科医・発達専門医監修＋Zoom演習付き</div>
+              </div>
+            </label>
+          </div>
+
+          <div id="corporate-count-box" class="hidden bg-jcea-aquaSoft/70 rounded-2xl p-3.5 border border-jcea-aquaDeep/30 flex items-center justify-between gap-3">
+            <span class="text-xs font-extrabold text-jcea-navy">受講人数（法人・施設一括申込）</span>
+            <div class="flex items-center gap-2">
+              <input type="number" id="form-seat-count" min="1" max="50" value="3" onchange="updateModalPrice()" class="w-20 px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-extrabold text-center" />
+              <span class="text-xs font-bold text-slate-600">名分</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: 受講者情報（修了証にリアルタイム反映） -->
+        <div class="space-y-3 pt-1">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-jcea-navy">2. 受講者情報（修了証にそのまま印字されます）</label>
+            <span class="text-[11px] text-rose-500 font-bold">* 必須項目</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">氏名（漢字） *</label>
+              <input type="text" id="form-name" required value="太田 由貴子" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-jcea-navy focus:outline-none focus:ring-2 focus:ring-jcea-green" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">フリガナ *</label>
+              <input type="text" id="form-kana" required value="オオタ ユキコ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-jcea-navy focus:outline-none focus:ring-2 focus:ring-jcea-green" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">生年月日（修了証記載用） *</label>
+              <input type="date" id="form-dob" required value="1992-05-14" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-jcea-navy focus:outline-none focus:ring-2 focus:ring-jcea-green" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">保育士登録番号</label>
+              <input type="text" id="form-license" value="東京都-148920" placeholder="例：東京都-123456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-jcea-navy focus:outline-none focus:ring-2 focus:ring-jcea-green" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">勤務先施設名 *</label>
+              <input type="text" id="form-workplace" required value="ひまわり保育園" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-jcea-navy focus:outline-none focus:ring-2 focus:ring-jcea-green" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">メールアドレス *</label>
+              <input type="email" id="form-email" required value="ota.yukiko@example.jp" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm text-jcea-navy focus:outline-none focus:ring-2 focus:ring-jcea-green" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: お支払い方法選択 -->
+        <div class="space-y-3 pt-1">
+          <label class="block text-xs font-extrabold text-jcea-navy">3. お支払い方法</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="cursor-pointer">
+              <input type="radio" name="payMethod" value="card" checked onchange="togglePaymentFields()" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-jcea-navy peer-checked:bg-jcea-aquaSoft/50 text-xs font-extrabold text-jcea-navy flex items-center gap-2">
+                <i class="fa-regular fa-credit-card text-jcea-green"></i>
+                <span>クレジットカード即時決済</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="payMethod" value="invoice" onchange="togglePaymentFields()" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-jcea-navy peer-checked:bg-jcea-aquaSoft/50 text-xs font-extrabold text-jcea-navy flex items-center gap-2">
+                <i class="fa-solid fa-building-columns text-jcea-aquaDeep"></i>
+                <span>銀行振込・法人請求書払い</span>
+              </div>
+            </label>
+          </div>
+
+          <div id="card-fields" class="bg-jcea-mist rounded-2xl p-4 border border-jcea-aqua/30 space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">カード番号</label>
+              <input type="text" value="4532 •••• •••• 8891" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white font-en text-sm" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">有効期限 (MM/YY)</label>
+                <input type="text" value="09/29" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white font-en text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">セキュリティコード</label>
+                <input type="password" value="123" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 bg-white font-en text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div id="invoice-fields" class="hidden bg-jcea-aquaSoft rounded-2xl p-4 border border-jcea-aquaDeep/40 text-xs text-jcea-navy space-y-1">
+            <div class="font-extrabold">請求書PDFが即時発行されます（月末締め翌月末払い対応）</div>
+            <p>法人・園単位でお申し込みの場合も、お申し込み完了直後からJCEAマイページでの動画視聴を開始いただけます。</p>
+          </div>
+        </div>
+
+        <!-- 合計金額＆確定ボタン -->
+        <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs text-slate-500 block">お支払い合計（税込）</span>
+            <span id="modal-total-price" class="text-2xl font-black text-jcea-navy">8,000円</span>
+          </div>
+          <button type="submit" class="bg-jcea-green hover:bg-jcea-greenDark text-white font-extrabold text-sm px-7 py-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-lock"></i>
+            <span>決済を確定してJCEAマイページへ進む</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: 公的研修修了証プレビュー＆PDF・PNG画像ダウンロードモーダル
+  ====================================================================== -->
+  <div id="certificate-modal" class="hidden fixed inset-0 z-50 bg-jcea-navy/75 backdrop-blur-xs overflow-y-auto p-4 sm:p-6 flex items-center justify-center">
+    <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-jcea-aqua/40 overflow-hidden my-auto">
+      <div class="bg-jcea-navy text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-award text-jcea-aqua text-lg"></i>
+          <h3 class="text-base sm:text-lg font-black">保育士等キャリアアップ研修 修了証</h3>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="downloadCertificatePDF()" class="bg-jcea-green hover:bg-jcea-greenDark text-white text-xs font-extrabold px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>PDFダウンロード</span>
+          </button>
+          <button onclick="downloadCertificateImage()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-regular fa-image"></i>
+            <span>PNG画像保存</span>
+          </button>
+          <button onclick="window.print()" class="bg-white text-jcea-navy hover:bg-jcea-aquaSoft text-xs font-extrabold px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-print"></i>
+            <span>印刷する</span>
+          </button>
+          <button onclick="closeCertificateModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white ml-1 cursor-pointer">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 修了証本体プレビュー領域（A4横比率） -->
+      <div class="p-4 sm:p-8 bg-slate-200/70 overflow-x-auto">
+        <div id="certificate-print-area" class="cert-frame max-w-[780px] mx-auto p-8 sm:p-14 shadow-xl text-jcea-navy">
+          <!-- 上部：JCEAロゴ＆修了証番号 -->
+          <div class="flex justify-between items-center text-xs sm:text-sm font-serif text-slate-700 mb-6">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-md bg-jcea-aquaSoft border border-jcea-aquaDeep/50 p-1 flex items-center justify-center">
+                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                  <path d="M20 11.5C17.8 8.2 13.5 7.5 12.2 10.2C11 12.6 15.5 13.5 20 11.5Z" stroke="#4FA8B8" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M20 11.5C22.2 8.2 26.5 7.5 27.8 10.2C29 12.6 24.5 13.5 20 11.5Z" stroke="#4FA8B8" stroke-width="1.8" stroke-linecap="round"/>
+                  <rect x="8.5" y="13.5" width="23" height="17" rx="3.5" fill="#8FD3DE" stroke="#112D44" stroke-width="1.6"/>
+                  <circle cx="28.5" cy="28.5" r="5.5" fill="#2EA856" stroke="#FFFFFF" stroke-width="1.5"/>
+                </svg>
+              </div>
+              <span class="font-sans text-xs font-extrabold text-jcea-green">厚生労働省ガイドライン準拠研修</span>
+            </div>
+            <div>修了証番号：<span id="cert-number" class="font-bold">第 JCEA-2026-08-00842 号</span></div>
+          </div>
+
+          <!-- タイトル -->
+          <div class="text-center my-5 sm:my-7">
+            <p class="font-serif text-xs sm:text-sm tracking-widest text-slate-600 mb-1">保育士等キャリアアップ研修</p>
+            <h2 class="font-serif text-3xl sm:text-5xl font-black tracking-[0.28em] text-jcea-navy">
+              修 了 証
+            </h2>
+          </div>
+
+          <!-- 受講者氏名・生年月日・保育士登録番号 -->
+          <div class="max-w-lg mx-auto my-7 space-y-3 border-b-2 border-jcea-navy/80 pb-4">
+            <div class="flex items-baseline justify-between gap-4">
+              <span class="font-serif text-sm sm:text-base text-slate-600">氏　名</span>
+              <span id="cert-student-name" class="font-serif text-2xl sm:text-3xl font-black tracking-widest">太田 由貴子</span>
+              <span class="font-serif text-base">殿</span>
+            </div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs sm:text-sm font-serif text-slate-700 pt-1">
+              <span>生年月日：<span id="cert-student-dob" class="font-bold">平成4年5月14日生</span></span>
+              <span>保育士登録番号：<span id="cert-student-license" class="font-bold">東京都-148920</span></span>
+            </div>
+          </div>
+
+          <!-- 本文 -->
+          <div class="max-w-xl mx-auto my-7 font-serif text-sm sm:text-base leading-[2.05] text-justify text-slate-900">
+            <p>
+              あなたは、厚生労働省「保育士等キャリアアップ研修ガイドライン」に基づく下記の研修課程（全8単元・15時間）を所定の成績をもって修了したことを証します。
+            </p>
+          </div>
+
+          <!-- 研修分野明細ボックス -->
+          <div class="max-w-lg mx-auto my-5 bg-jcea-mist/70 border border-slate-400 px-6 py-4 font-serif text-xs sm:text-sm space-y-2">
+            <div class="flex justify-between">
+              <span class="text-slate-600">研修分野名：</span>
+              <span class="font-bold">保育実践研修（15時間）</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">受講コース：</span>
+              <span id="cert-course-name" class="font-bold">15時間動画研修</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">所属施設名：</span>
+              <span id="cert-workplace" class="font-bold">ひまわり保育園</span>
+            </div>
+          </div>
+
+          <!-- 発行日・発行機関・角印 -->
+          <div class="max-w-xl mx-auto mt-9 pt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div class="font-serif text-xs sm:text-sm text-slate-700">
+              <p id="cert-issue-date">令和8年12月6日</p>
+            </div>
+
+            <div class="flex items-center gap-4 self-end">
+              <div class="text-right font-serif">
+                <p class="text-xs text-slate-600">保育士等キャリアアップ研修実施機関</p>
+                <p class="text-base sm:text-lg font-black text-jcea-navy mt-0.5">一般社団法人 日本保育キャリア教育協会</p>
+                <p class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5">代表理事　髙橋 誠一</p>
+              </div>
+              <!-- 角印（一般社団法人日本保育キャリア教育協会之印） -->
+              <div class="hanko-seal shrink-0" title="一般社団法人日本保育キャリア教育協会之印">
+                <span>日本保</span><span>育キャ</span><span>リア教</span>
+                <span>育協会</span><span>之印</span><span>一般社</span>
+                <span>団法人</span><span>JCEA</span><span>公認印</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: 法人一括申込・シラバス案内モーダル
+  ====================================================================== -->
+  <div id="info-modal" class="hidden fixed inset-0 z-50 bg-jcea-navy/60 backdrop-blur-xs overflow-y-auto p-4 flex items-center justify-center">
+    <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-jcea-aqua/40 overflow-hidden">
+      <div class="bg-jcea-navy text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="info-modal-title" class="text-base font-black">法人・園向け一括管理のご案内</h3>
+        <button onclick="closeInfoModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="info-modal-body" class="p-6 space-y-4 text-sm text-slate-700 leading-relaxed"></div>
+      <div class="px-6 py-4 bg-jcea-mist border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeInfoModal()" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-extrabold text-jcea-navy cursor-pointer">閉じる</button>
+        <button onclick="closeInfoModal(); openApplyModal('video15');" class="px-5 py-2.5 rounded-xl bg-jcea-green hover:bg-jcea-greenDark text-xs font-extrabold text-white cursor-pointer">申し込み画面へ進む</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT: 状態管理・全8単元カリキュラム・動画差し替え・PDF発行
+  ====================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. 全8単元（計15時間）カリキュラム定義
+    // -----------------------------------------------------------------------
+    const DEFAULT_CURRICULUM = [
+      {
+        id: 1,
+        code: "第1単元",
+        title: "保育実践における基本と現代的課題",
+        duration: "1時間50分",
+        hours: 1.8,
+        instructor: "小児発達学博士・主任保育士 監修",
+        description: "保育所保育指針における「保育実践」の基本原則と、少子化・共働き世帯の増加・多様化する子育て家庭への現代的課題を学びます。",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+        completed: true,
+        report: "現代の保育現場に求められる専門性と、子どもの最善の利益を守るための保育実践の基本を再確認しました。"
+      },
+      {
+        id: 2,
+        code: "第2単元",
+        title: "子どもの発達理解と援助の基本",
+        duration: "1時間55分",
+        hours: 1.9,
+        instructor: "発達心理学専門講師",
+        description: "乳幼児期の心身の発達過程を多面的に捉え、一人ひとりの発達段階や内面の欲求に応じた適切な関わりと援助の基本を習得します。",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+        completed: true,
+        report: "行動の表面だけでなく、その背景にある発達的意味や子どもの思いを読み取る観察眼を大切にしたいです。"
+      },
+      {
+        id: 3,
+        code: "第3単元",
+        title: "遊びを通じた学びと環境構成",
+        duration: "1時間55分",
+        hours: 1.9,
+        instructor: "幼児教育・環境構成アドバイザー",
+        description: "子どもが自発的・意欲的に遊び込むための空間・遊具・素材・時間の工夫と、遊びの連続性を支える環境構成の実践法を学びます。",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+        completed: false,
+        report: ""
+      },
+      {
+        id: 4,
+        code: "第4単元",
+        title: "乳児保育・0〜2歳児の愛着形成と生活援助",
+        duration: "1時間50分",
+        hours: 1.8,
+        instructor: "乳児保育実践指導講師",
+        description: "特定の大人との応答的な関わりを通じた愛着形成（アタッチメント）と、食事・睡眠・排泄など生理的欲求を満たす丁寧な生活援助を学びます。",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4",
+        completed: false,
+        report: ""
+      },
+      {
+        id: 5,
+        code: "第5単元",
+        title: "幼児期の終わりまでに育ってほしい姿と協同的な学び",
+        duration: "1時間50分",
+        hours: 1.9,
+        instructor: "幼保小接続・幼児教育研究員",
+        description: "「10の姿」の視点を踏まえ、友達と共通の目的をもって試行錯誤する協同的な学びの支え方と、小学校教育への円滑な接続を学びます。",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+        completed: false,
+        report: ""
+      },
+      {
+        id: 6,
+        code: "第6単元",
+        title: "特別な配慮を必要とする子どもへの理解と合理的配慮",
+        duration: "1時間50分",
+        hours: 1.9,
+        instructor: "小児科専門医・発達支援アドバイザー",
+        description: "発達障害や医療的ケア、外国籍家庭など多様な背景をもつ子どもへの理解を深め、集団の中で安心できる合理的配慮と個別支援計画を学びます。",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/WeAreGoingOnBullrun.mp4",
+        completed: false,
+        report: ""
+      },
+      {
+        id: 7,
+        code: "第7単元",
+        title: "保護者との連携・子育て支援と地域協働",
+        duration: "1時間55分",
+        hours: 1.9,
+        instructor: "家庭支援・相談援助専門講師",
+        description: "保護者の気持ちに寄り添う面談・連絡帳の工夫、虐待予防・早期発見の視点、地域の関係機関とのネットワーク構築による子育て支援を学びます。",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
+        completed: false,
+        report: ""
+      },
+      {
+        id: 8,
+        code: "第8単元",
+        title: "保育の質の向上と自園のカリキュラム・マネジメント",
+        duration: "1時間55分",
+        hours: 1.9,
+        instructor: "JCEA 主任研修講師",
+        description: "全体的な計画・指導計画の評価と改善（PDCAサイクル）、ドキュメンテーションを活用した園内研修の進め方とチーム保育の組織づくりを学びます。",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
+        completed: false,
+        report: ""
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2. アプリケーション状態管理（localStorage永続化）
+    // -----------------------------------------------------------------------
+    const STORAGE_KEY = 'jcea_hoiku_jissen_lms_v2';
+
+    let appState = {
+      currentView: 'lp',
+      loggedIn: true,
+      activeUnitId: 1,
+      adminMode: false,
+      student: {
+        id: 'JCEA-2026-0842',
+        name: '太田 由貴子',
+        kana: 'オオタ ユキコ',
+        dob: '1992-05-14',
+        license: '東京都-148920',
+        workplace: 'ひまわり保育園',
+        email: 'ota.yukiko@example.jp',
+        courseType: 'video15',
+        paid: true
+      },
+      units: JSON.parse(JSON.stringify(DEFAULT_CURRICULUM))
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('localStorage読み込みスキップ:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('localStorage保存エラー:', e);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. トースト通知システム（alert()不使用）
+    // -----------------------------------------------------------------------
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success'
+        ? 'bg-jcea-navy border-jcea-green'
+        : (type === 'warning' ? 'bg-jcea-navy border-jcea-aqua' : 'bg-rose-950 border-rose-400');
+      const iconClass = type === 'success'
+        ? 'fa-circle-check text-jcea-citrus'
+        : (type === 'warning' ? 'fa-circle-info text-jcea-aqua' : 'fa-circle-exclamation text-rose-300');
+
+      toast.className = `${bgClass} text-white border-l-4 px-4 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-xs sm:text-sm font-bold pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <i class="fa-solid ${iconClass} text-base shrink-0"></i>
+        <span class="leading-snug">${message}</span>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. 画面ビュー切替＆ログイン状態トグル
+    // -----------------------------------------------------------------------
+    function toggleLoginState() {
+      appState.loggedIn = !appState.loggedIn;
+      const dot = document.getElementById('login-dot');
+      const text = document.getElementById('login-state-text');
+      const userNameEl = document.getElementById('header-user-name');
+
+      if (appState.loggedIn) {
+        dot.className = 'w-2 h-2 rounded-full bg-jcea-green';
+        text.textContent = '受講生ログイン中';
+        userNameEl.textContent = `${appState.student.name} 様`;
+        showToast(`${appState.student.name} 様としてログイン状態に切り替えました。`, 'success');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        text.textContent = '未ログイン表示';
+        userNameEl.textContent = '受講生ログイン';
+        showToast('未ログイン表示に切り替えました。「JCEAマイページ」からいつでもログインできます。', 'warning');
+      }
+      saveState();
+    }
+
+    function switchView(viewName) {
+      appState.currentView = viewName;
+      const lpEl = document.getElementById('view-lp');
+      const mpEl = document.getElementById('view-mypage');
+      const subbar = document.getElementById('mypage-subbar');
+
+      if (viewName === 'mypage') {
+        if (!appState.loggedIn) {
+          appState.loggedIn = true;
+          document.getElementById('login-dot').className = 'w-2 h-2 rounded-full bg-jcea-green';
+          document.getElementById('login-state-text').textContent = '受講生ログイン中';
+        }
+        lpEl.classList.add('hidden');
+        mpEl.classList.remove('hidden');
+        subbar.classList.remove('hidden');
+        renderMyPage();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        mpEl.classList.add('hidden');
+        subbar.classList.add('hidden');
+        lpEl.classList.remove('hidden');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. トップページ（LP）の全8単元カリキュラムカード描画
+    // -----------------------------------------------------------------------
+    function renderLpCurriculum() {
+      const grid = document.getElementById('lp-curriculum-grid');
+      if (!grid) return;
+
+      grid.innerHTML = appState.units.map(unit => `
+        <div onclick="selectUnitAndGoMyPage(${unit.id})" class="bg-[#F6FAFB] hover:bg-white rounded-2xl border border-jcea-aqua/35 hover:border-jcea-green p-5 shadow-2xs hover:shadow-card-hover transition cursor-pointer flex flex-col justify-between group">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="text-[11px] font-extrabold bg-jcea-aquaSoft text-jcea-navy px-2.5 py-0.5 rounded-md border border-jcea-aqua/40">${unit.code}</span>
+              <span class="text-[11px] font-bold text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${unit.duration}</span>
+            </div>
+            <h3 class="text-base font-black text-jcea-navy group-hover:text-jcea-green transition leading-snug mb-2">
+              ${unit.title}
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed line-clamp-3">
+              ${unit.description}
+            </p>
+          </div>
+          <div class="pt-4 mt-4 border-t border-jcea-aqua/25 flex items-center justify-between text-xs font-bold text-jcea-green">
+            <span>講義プレビューを見る</span>
+            <i class="fa-solid fa-play text-[10px] group-hover:translate-x-1 transition"></i>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectUnitAndGoMyPage(unitId) {
+      appState.activeUnitId = unitId;
+      switchView('mypage');
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. JCEAマイページ（LMS）描画＆動画プレーヤー制御
+    // -----------------------------------------------------------------------
+    function renderMyPage() {
+      document.getElementById('header-user-name').textContent = `${appState.student.name} 様`;
+      document.getElementById('mp-student-name').textContent = appState.student.name;
+      document.getElementById('mp-workplace').textContent = appState.student.workplace;
+      document.getElementById('mp-student-id').textContent = appState.student.id;
+      document.getElementById('mp-course-badge').textContent =
+        appState.student.courseType === 'zoom19'
+          ? '医師監修・動画＋Zoom研修（全国対応）'
+          : '15時間動画研修（全国対応）';
+
+      // 進捗計算（全8単元・計15.0時間）
+      const totalUnits = appState.units.length;
+      const completedUnits = appState.units.filter(u => u.completed).length;
+      const percent = Math.round((completedUnits / totalUnits) * 100);
+      const watchedHours = completedUnits === totalUnits
+        ? '15.0'
+        : (completedUnits * 1.875).toFixed(1);
+
+      document.getElementById('mp-progress-percent').textContent = `${percent}%`;
+      document.getElementById('mp-progress-bar').style.width = `${percent}%`;
+      document.getElementById('mp-completed-count').textContent = completedUnits;
+      document.getElementById('mp-watch-hours').textContent = `累計視聴時間：${watchedHours} / 15.0時間`;
+      document.getElementById('mp-report-status').textContent = `${completedUnits} / ${totalUnits} 単元提出済`;
+
+      // 修了証ボタン状態
+      const allCompleted = completedUnits === totalUnits;
+      const certBadge = document.getElementById('mp-cert-badge');
+      const openCertBtn = document.getElementById('mp-open-cert-btn');
+      const sidebarCertBtn = document.getElementById('sidebar-cert-btn');
+
+      if (allCompleted) {
+        certBadge.textContent = '発行可能';
+        certBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-jcea-green text-white';
+
+        openCertBtn.disabled = false;
+        openCertBtn.className = 'mt-2 w-full py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition bg-jcea-green hover:bg-jcea-greenDark text-white shadow-xs cursor-pointer';
+
+        sidebarCertBtn.className = 'w-full py-3.5 rounded-xl font-extrabold text-xs transition flex items-center justify-center gap-2 bg-jcea-aqua hover:brightness-105 text-jcea-navy shadow-sm cursor-pointer';
+        sidebarCertBtn.innerHTML = '<i class="fa-solid fa-certificate"></i><span>修了証をプレビュー・PDF保存</span>';
+      } else {
+        certBadge.textContent = '受講中';
+        certBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-200 text-slate-600';
+
+        openCertBtn.disabled = true;
+        openCertBtn.className = 'mt-2 w-full py-2 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition bg-slate-200 text-slate-400 cursor-not-allowed';
+
+        sidebarCertBtn.className = 'w-full py-3 rounded-xl font-extrabold text-xs transition flex items-center justify-center gap-2 bg-white/15 text-slate-300 cursor-not-allowed';
+        sidebarCertBtn.innerHTML = `<i class="fa-solid fa-lock"></i><span>残り${totalUnits - completedUnits}単元完了後に発行可能</span>`;
+      }
+
+      // アクティブ単元読み込み
+      const activeUnit = appState.units.find(u => u.id === appState.activeUnitId) || appState.units[0];
+      loadUnitIntoPlayer(activeUnit);
+
+      // 右側カリキュラムリスト描画
+      const listEl = document.getElementById('mypage-unit-list');
+      listEl.innerHTML = appState.units.map(unit => {
+        const isActive = unit.id === activeUnit.id;
+        return `
+          <button onclick="selectActiveUnit(${unit.id})" class="w-full text-left p-3.5 rounded-2xl border transition flex items-start justify-between gap-2.5 cursor-pointer ${
+            isActive
+              ? 'bg-jcea-aquaSoft border-jcea-aquaDeep ring-1 ring-jcea-aquaDeep'
+              : 'bg-[#F8FBFD] hover:bg-jcea-mist border-slate-200/80'
+          }">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ${
+                  isActive ? 'bg-jcea-navy text-white' : 'bg-slate-200 text-slate-700'
+                }">${unit.code}</span>
+                <span class="text-[11px] text-slate-500">${unit.duration}</span>
+              </div>
+              <div class="text-xs sm:text-[13px] font-extrabold text-jcea-navy leading-snug">${unit.title}</div>
+            </div>
+            <div class="shrink-0 pt-0.5">
+              ${
+                unit.completed
+                  ? '<span class="inline-flex items-center gap-1 text-[10px] font-extrabold text-jcea-green bg-jcea-greenSoft border border-jcea-green/30 px-2 py-0.5 rounded-full"><i class="fa-solid fa-check"></i>修了</span>'
+                  : '<span class="inline-flex items-center text-[10px] font-bold text-slate-400 bg-white border border-slate-200 px-2 py-0.5 rounded-full">未視聴</span>'
+              }
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // 管理者モードがONなら一括編集テーブルも最新化
+      if (appState.adminMode) {
+        renderAdminAllUnitsEditor();
+      }
+    }
+
+    function selectActiveUnit(unitId) {
+      appState.activeUnitId = unitId;
+      saveState();
+      renderMyPage();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. 動画プレーヤー＆YouTube/MP4自動判別ローダー
+    // -----------------------------------------------------------------------
+    function extractYouTubeEmbedUrl(url) {
+      if (!url) return null;
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch && ytMatch[1]) {
+        return `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`;
+      }
+      return null;
+    }
+
+    function loadUnitIntoPlayer(unit) {
+      document.getElementById('player-unit-badge').textContent = unit.code;
+      document.getElementById('player-unit-title').textContent = unit.title;
+      document.getElementById('player-unit-duration').innerHTML = `<i class="fa-regular fa-clock mr-1"></i>標準時間：${unit.duration}`;
+      document.getElementById('player-instructor').textContent = unit.instructor;
+      document.getElementById('player-unit-desc').textContent = unit.description;
+      document.getElementById('unit-report-input').value = unit.report || '';
+
+      const pill = document.getElementById('unit-completion-pill');
+      if (unit.completed) {
+        pill.textContent = '受講済・レポート提出完了';
+        pill.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-jcea-greenSoft text-jcea-green';
+      } else {
+        pill.textContent = '未完了（視聴後に提出）';
+        pill.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-jcea-aquaSoft text-jcea-navy';
+      }
+
+      const videoEl = document.getElementById('lecture-video-player');
+      const sourceEl = document.getElementById('lecture-video-source');
+      const iframeEl = document.getElementById('lecture-iframe-player');
+
+      const ytEmbed = extractYouTubeEmbedUrl(unit.videoUrl);
+      if (ytEmbed) {
+        videoEl.pause();
+        videoEl.classList.add('hidden');
+        iframeEl.classList.remove('hidden');
+        if (iframeEl.src !== ytEmbed) {
+          iframeEl.src = ytEmbed;
+        }
+      } else {
+        iframeEl.src = '';
+        iframeEl.classList.add('hidden');
+        videoEl.classList.remove('hidden');
+        if (sourceEl.src !== unit.videoUrl) {
+          sourceEl.src = unit.videoUrl;
+          videoEl.load();
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. 運営者向け「動画差し替え・管理モード」（全8単元インライン編集対応）
+    // -----------------------------------------------------------------------
+    function toggleAdminMode() {
+      appState.adminMode = !appState.adminMode;
+      const panel = document.getElementById('admin-video-editor');
+      const label = document.getElementById('admin-mode-label');
+      const btn = document.getElementById('toggle-admin-btn');
+
+      if (appState.adminMode) {
+        panel.classList.remove('hidden');
+        label.textContent = '動画差し替え・管理モード：ON';
+        btn.classList.add('bg-jcea-aqua', 'border-jcea-navy');
+        renderAdminAllUnitsEditor();
+        showToast('動画差し替え・管理モードをONにしました。全8単元のタイトル・時間・講師・動画を自由に入れ替えできます。', 'warning');
+      } else {
+        panel.classList.add('hidden');
+        label.textContent = '動画差し替え・管理モード：OFF';
+        btn.classList.remove('bg-jcea-aqua', 'border-jcea-navy');
+      }
+    }
+
+    function renderAdminAllUnitsEditor() {
+      const container = document.getElementById('admin-all-units-list');
+      if (!container) return;
+
+      container.innerHTML = appState.units.map(unit => `
+        <div class="bg-white rounded-2xl border border-jcea-aquaDeep/35 p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end shadow-2xs">
+          <div class="lg:col-span-3">
+            <label class="block text-[10px] font-extrabold text-jcea-green mb-1">${unit.code} タイトル</label>
+            <input type="text" id="edit-title-${unit.id}" value="${unit.title.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-jcea-navy focus:outline-none focus:ring-2 focus:ring-jcea-aquaDeep" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">標準時間</label>
+            <input type="text" id="edit-duration-${unit.id}" value="${unit.duration}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-jcea-navy focus:outline-none focus:ring-2 focus:ring-jcea-aquaDeep" />
+          </div>
+          <div class="lg:col-span-2">
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">担当講師名</label>
+            <input type="text" id="edit-instructor-${unit.id}" value="${unit.instructor.replace(/"/g, '&quot;')}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-jcea-navy focus:outline-none focus:ring-2 focus:ring-jcea-aquaDeep" />
+          </div>
+          <div class="lg:col-span-3">
+            <label class="block text-[10px] font-bold text-slate-500 mb-1">動画URL (MP4 / YouTube)</label>
+            <input type="text" id="edit-url-${unit.id}" value="${unit.videoUrl}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs text-jcea-navy focus:outline-none focus:ring-2 focus:ring-jcea-aquaDeep" />
+          </div>
+          <div class="lg:col-span-2 flex items-center gap-1.5">
+            <label class="flex-1 py-2 px-2 rounded-xl bg-jcea-aquaSoft hover:bg-jcea-aqua/50 border border-jcea-aquaDeep/40 text-jcea-navy text-[11px] font-extrabold text-center cursor-pointer transition" title="PC内の動画ファイルを選択">
+              <i class="fa-solid fa-upload"></i> 動画選択
+              <input type="file" accept="video/*" onchange="handleLocalVideoUploadForUnit(event, ${unit.id})" class="hidden" />
+            </label>
+            <button onclick="saveSingleUnitAdmin(${unit.id})" class="py-2 px-3 rounded-xl bg-jcea-navy hover:bg-jcea-navyLight text-white text-[11px] font-extrabold transition cursor-pointer shrink-0">
+              保存
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleLocalVideoUploadForUnit(event, unitId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const objectUrl = URL.createObjectURL(file);
+      const urlInput = document.getElementById(`edit-url-${unitId}`);
+      if (urlInput) urlInput.value = objectUrl;
+      appState.activeUnitId = unitId;
+      saveSingleUnitAdmin(unitId, true, file.name);
+    }
+
+    function saveSingleUnitAdmin(unitId, isLocalFile = false, fileName = '') {
+      const unit = appState.units.find(u => u.id === unitId);
+      if (!unit) return;
+
+      const titleVal = document.getElementById(`edit-title-${unitId}`).value.trim();
+      const durationVal = document.getElementById(`edit-duration-${unitId}`).value.trim();
+      const instructorVal = document.getElementById(`edit-instructor-${unitId}`).value.trim();
+      const urlVal = document.getElementById(`edit-url-${unitId}`).value.trim();
+
+      if (!titleVal || !urlVal) {
+        showToast('単元タイトルと動画URLを入力してください。', 'error');
+        return;
+      }
+
+      unit.title = titleVal;
+      unit.duration = durationVal || unit.duration;
+      unit.instructor = instructorVal || unit.instructor;
+      unit.videoUrl = urlVal;
+      appState.activeUnitId = unitId;
+
+      if (!isLocalFile) {
+        saveState();
+      }
+      renderMyPage();
+      renderLpCurriculum();
+      showToast(
+        isLocalFile
+          ? `${unit.code}にローカル動画「${fileName}」を差し替えました！`
+          : `${unit.code}の動画・カリキュラム設定を保存しました！`,
+        'success'
+      );
+    }
+
+    function resetVideosToDefault() {
+      appState.units = appState.units.map((u, idx) => ({
+        ...u,
+        title: DEFAULT_CURRICULUM[idx].title,
+        duration: DEFAULT_CURRICULUM[idx].duration,
+        instructor: DEFAULT_CURRICULUM[idx].instructor,
+        videoUrl: DEFAULT_CURRICULUM[idx].videoUrl
+      }));
+      saveState();
+      renderMyPage();
+      renderLpCurriculum();
+      showToast('全8単元の動画・タイトルを初期設定に戻しました。', 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. 視聴完了＆レポート提出処理・テスト用一括修了
+    // -----------------------------------------------------------------------
+    function markVideoWatchedOnly() {
+      const unit = appState.units.find(u => u.id === appState.activeUnitId);
+      if (!unit) return;
+      const inputEl = document.getElementById('unit-report-input');
+      if (!inputEl.value.trim()) {
+        inputEl.value = `${unit.title}の講義を視聴し、自園の保育環境および日々の援助方法に活かす具体的な実践ポイントを整理しました。`;
+      }
+      submitUnitCompletion();
+    }
+
+    function submitUnitCompletion() {
+      const unit = appState.units.find(u => u.id === appState.activeUnitId);
+      if (!unit) return;
+
+      const reportText = document.getElementById('unit-report-input').value.trim();
+      if (reportText.length < 10) {
+        showToast('振り返りレポートを10文字以上入力してから提出してください。', 'warning');
+        document.getElementById('unit-report-input').focus();
+        return;
+      }
+
+      unit.completed = true;
+      unit.report = reportText;
+      saveState();
+      renderMyPage();
+
+      const allDone = appState.units.every(u => u.completed);
+      if (allDone) {
+        showToast('おめでとうございます！全8単元（15時間）を修了しました。修了証を発行できます！', 'success');
+      } else {
+        showToast(`${unit.code}の視聴完了・レポートを登録しました！次の単元へ進みましょう。`, 'success');
+      }
+    }
+
+    function completeAllUnitsForDemo() {
+      appState.units.forEach(u => {
+        u.completed = true;
+        if (!u.report) {
+          u.report = `${u.title}の講義を視聴し、自園の保育環境および日々の援助方法に活かす具体的な実践計画をまとめました。`;
+        }
+      });
+      saveState();
+      renderMyPage();
+      showToast('テスト用：全8単元（15時間）を一括修了にしました！「修了証を発行・DL」ボタンからご確認ください。', 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. 単元レジュメ資料ダウンロード
+    // -----------------------------------------------------------------------
+    function downloadUnitHandout() {
+      const unit = appState.units.find(u => u.id === appState.activeUnitId) || appState.units[0];
+      const content = [
+        '============================================================',
+        '一般社団法人 日本保育キャリア教育協会（JCEA）',
+        '保育士等キャリアアップ研修【保育実践研修】講義レジュメ',
+        '============================================================',
+        `単元番号：${unit.code}`,
+        `講義名　：${unit.title}`,
+        `標準時間：${unit.duration}`,
+        `監修講師：${unit.instructor}`,
+        '',
+        '【講義概要・学習のポイント】',
+        unit.description,
+        '',
+        '【自園実践振り返りシート】',
+        '1. 担当クラスにおける子どもの遊び・発達の現状把握',
+        '2. 明日からの環境構成（空間・遊具・人的援助）の工夫点',
+        '3. 職員間での共有・カリキュラム改善への視点',
+        '============================================================'
+      ].join('\n');
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `JCEA_保育実践研修_${unit.code}_レジュメ.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`${unit.code}の講義レジュメ資料をダウンロードしました。`, 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. オンライン申込・決済モーダル制御
+    // -----------------------------------------------------------------------
+    function openApplyModal(defaultCourse = 'video15') {
+      const modal = document.getElementById('apply-modal');
+      modal.classList.remove('hidden');
+
+      const radios = document.querySelectorAll('input[name="courseType"]');
+      radios.forEach(r => {
+        r.checked = (r.value === defaultCourse);
+      });
+      updateModalPrice();
+    }
+
+    function closeApplyModal() {
+      document.getElementById('apply-modal').classList.add('hidden');
+    }
+
+    function toggleApplicantType() {
+      const appType = document.querySelector('input[name="applicantType"]:checked')?.value || 'individual';
+      const corpBox = document.getElementById('corporate-count-box');
+      if (appType === 'corporate') {
+        corpBox.classList.remove('hidden');
+      } else {
+        corpBox.classList.add('hidden');
+      }
+      updateModalPrice();
+    }
+
+    function updateModalPrice() {
+      const selected = document.querySelector('input[name="courseType"]:checked')?.value || 'video15';
+      const appType = document.querySelector('input[name="applicantType"]:checked')?.value || 'individual';
+      const unitPrice = selected === 'zoom19' ? 19000 : 8000;
+      const seats = appType === 'corporate'
+        ? Math.max(1, parseInt(document.getElementById('form-seat-count').value || '1', 10))
+        : 1;
+      const total = unitPrice * seats;
+
+      document.getElementById('modal-total-price').textContent =
+        appType === 'corporate'
+          ? `${total.toLocaleString()}円（${seats}名分）`
+          : `${total.toLocaleString()}円`;
+    }
+
+    function togglePaymentFields() {
+      const method = document.querySelector('input[name="payMethod"]:checked')?.value || 'card';
+      const cardFields = document.getElementById('card-fields');
+      const invoiceFields = document.getElementById('invoice-fields');
+      if (method === 'card') {
+        cardFields.classList.remove('hidden');
+        invoiceFields.classList.add('hidden');
+      } else {
+        cardFields.classList.add('hidden');
+        invoiceFields.classList.remove('hidden');
+      }
+    }
+
+    function handlePaymentSubmit(e) {
+      e.preventDefault();
+      const selectedCourse = document.querySelector('input[name="courseType"]:checked')?.value || 'video15';
+      appState.student.courseType = selectedCourse;
+      appState.student.name = document.getElementById('form-name').value.trim() || '太田 由貴子';
+      appState.student.kana = document.getElementById('form-kana').value.trim() || 'オオタ ユキコ';
+      appState.student.dob = document.getElementById('form-dob').value || '1992-05-14';
+      appState.student.license = document.getElementById('form-license').value.trim() || '東京都-148920';
+      appState.student.workplace = document.getElementById('form-workplace').value.trim() || 'ひまわり保育園';
+      appState.student.email = document.getElementById('form-email').value.trim() || 'ota.yukiko@example.jp';
+      appState.student.paid = true;
+      appState.loggedIn = true;
+
+      saveState();
+      closeApplyModal();
+      switchView('mypage');
+      showToast('決済が完了しました！JCEAマイページが開通し、すぐに動画視聴を開始できます。', 'success');
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. 公的研修修了証 プレビュー＆PDF・PNG画像ダウンロード
+    // -----------------------------------------------------------------------
+    function formatJapaneseEraDate(isoDateStr) {
+      if (!isoDateStr) return '平成4年5月14日生';
+      const [y, m, d] = isoDateStr.split('-').map(Number);
+      if (y >= 2019) {
+        const r = y - 2018;
+        return `令和${r === 1 ? '元' : r}年${m}月${d}日生`;
+      } else if (y >= 1989) {
+        const h = y - 1988;
+        return `平成${h === 1 ? '元' : h}年${m}月${d}日生`;
+      } else {
+        const s = y - 1925;
+        return `昭和${s}年${m}月${d}日生`;
+      }
+    }
+
+    function openCertificateModal() {
+      const allCompleted = appState.units.every(u => u.completed);
+      if (!allCompleted) {
+        showToast('全8単元（15時間）の視聴とレポート完了後に修了証を発行できます。', 'warning');
+        return;
+      }
+
+      document.getElementById('cert-student-name').textContent = appState.student.name;
+      document.getElementById('cert-student-dob').textContent = formatJapaneseEraDate(appState.student.dob);
+      document.getElementById('cert-student-license').textContent = appState.student.license || '登録申請中';
+      document.getElementById('cert-workplace').textContent = appState.student.workplace;
+      document.getElementById('cert-course-name').textContent =
+        appState.student.courseType === 'zoom19'
+          ? '医師監修・動画＋Zoom研修（15時間）'
+          : '15時間動画研修（15時間）';
+
+      const now = new Date();
+      const reiwaYear = now.getFullYear() - 2018;
+      document.getElementById('cert-issue-date').textContent =
+        `令和${reiwaYear}年${now.getMonth() + 1}月${now.getDate()}日`;
+
+      document.getElementById('certificate-modal').classList.remove('hidden');
+    }
+
+    function closeCertificateModal() {
+      document.getElementById('certificate-modal').classList.add('hidden');
+    }
+
+    async function downloadCertificatePDF() {
+      const target = document.getElementById('certificate-print-area');
+      showToast('修了証PDFを生成しています...', 'success');
+      try {
+        const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#FFFFFF' });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'landscape',
+          unit: 'mm',
+          format: 'a4'
+        });
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const ratio = Math.min((pageWidth - 20) / canvas.width, (pageHeight - 20) / canvas.height);
+        const imgW = canvas.width * ratio;
+        const imgH = canvas.height * ratio;
+        const x = (pageWidth - imgW) / 2;
+        const y = (pageHeight - imgH) / 2;
+
+        pdf.addImage(imgData, 'PNG', x, y, imgW, imgH);
+        pdf.save(`JCEA_保育実践研修_修了証_${appState.student.name}.pdf`);
+        showToast('修了証PDFのダウンロードが完了しました！', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('PDF生成に失敗しました。「印刷する」ボタンからPDF保存をお試しください。', 'error');
+      }
+    }
+
+    async function downloadCertificateImage() {
+      const target = document.getElementById('certificate-print-area');
+      try {
+        const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#FFFFFF' });
+        const link = document.createElement('a');
+        link.download = `JCEA_保育実践研修_修了証_${appState.student.name}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('修了証画像（PNG）を保存しました！', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('画像の保存に失敗しました。', 'error');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 13. FAQアコーディオン＆その他案内モーダル
+    // -----------------------------------------------------------------------
+    function toggleFaq(btn) {
+      const answer = btn.nextElementSibling;
+      const icon = btn.querySelector('i');
+      answer.classList.toggle('hidden');
+      icon.classList.toggle('rotate-180');
+    }
+
+    function openCorporateModal() {
+      document.getElementById('info-modal-title').textContent = '法人・園向け 一括受講・修了証管理のご案内';
+      document.getElementById('info-modal-body').innerHTML = `
+        <div class="bg-jcea-aquaSoft/80 p-4 rounded-2xl border border-jcea-aquaDeep/30 space-y-1.5">
+          <div class="font-extrabold text-jcea-navy">複数の保育士様をまとめてお申し込み・一括管理いただけます</div>
+          <p class="text-xs text-slate-600">処遇改善等加算Ⅱのキャリアアップ研修要件を満たすため、園単位で計画的な受講管理が可能です。</p>
+        </div>
+        <ul class="space-y-2 text-xs sm:text-sm">
+          <li><strong>・請求書払い（後払い）：</strong> 法人名義の請求書PDFを即時発行し、翌月末のお振込みに対応しています。</li>
+          <li><strong>・受講状況と修了証の一括確認：</strong> 各職員の受講完了状況と修了証控えを園長・事務担当者様が確認できます。</li>
+          <li><strong>・受講料金：</strong> 15時間動画研修 8,000円（税込）／ 医師監修・動画＋Zoom研修 19,000円（税込）</li>
+        </ul>
+      `;
+      document.getElementById('info-modal').classList.remove('hidden');
+    }
+
+    function openSyllabusModal() {
+      document.getElementById('info-modal-title').textContent = '保育実践研修 実施要綱・協会規定';
+      document.getElementById('info-modal-body').innerHTML = `
+        <p class="text-xs sm:text-sm">
+          本研修は、厚生労働省「保育士等キャリアアップ研修ガイドライン」に定める『保育実践（15時間）』の基準に基づき、一般社団法人 日本保育キャリア教育協会（JCEA）が実施しています。
+        </p>
+        <div class="bg-jcea-mist p-4 rounded-2xl border border-jcea-aqua/35 text-xs space-y-1.5">
+          <div><strong>実施機関：</strong> 一般社団法人 日本保育キャリア教育協会（JCEA）</div>
+          <div><strong>対象分野：</strong> 保育士等キャリアアップ研修 8科目目「保育実践」</div>
+          <div><strong>修了認定基準：</strong> 全8単元（計15時間）の動画受講および各単元の振り返りレポート提出完了</div>
+          <div><strong>修了証の効力：</strong> 全国の都道府県・市区町村において有効</div>
+        </div>
+      `;
+      document.getElementById('info-modal').classList.remove('hidden');
+    }
+
+    function openContactModal() {
+      document.getElementById('info-modal-title').textContent = 'JCEA 研修事務局 お問い合わせ窓口';
+      document.getElementById('info-modal-body').innerHTML = `
+        <p class="text-xs sm:text-sm">保育実践研修の受講方法、法人一括申込、講師応募、修了証の再発行等に関するお問い合わせは下記より受け付けております。</p>
+        <div class="bg-jcea-greenSoft/80 p-4 rounded-2xl border border-jcea-green/30 text-xs space-y-1.5">
+          <div><strong>一般社団法人 日本保育キャリア教育協会（JCEA）研修事務局</strong></div>
+          <div>受付時間：平日 10:00〜17:30（土日祝・年末年始を除く）</div>
+          <div>代表メール：support@jcea-hoiku-example.jp</div>
+        </div>
+      `;
+      document.getElementById('info-modal').classList.remove('hidden');
+    }
+
+    function closeInfoModal() {
+      document.getElementById('info-modal').classList.add('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // 14. 初期化処理
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderLpCurriculum();
+      document.getElementById('header-user-name').textContent = `${appState.student.name} 様`;
+    });
+  </script>
+</body>
+</html>
